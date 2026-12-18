@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+@theme {
+  --color-guinda-50: #fdf2f4;
+  --color-guinda-100: #fce7eb;
+  --color-guinda-200: #f9d0d9;
+  --color-guinda-300: #f4a9ba;
+  --color-guinda-400: #ec7895;
+  --color-guinda-500: #de4c73;
+  --color-guinda-600: #b82952;
+  --color-guinda-700: #8c1d3d;
+  --color-guinda-800: #741934;
+  --color-guinda-900: #62172e;
+  --color-guinda-950: #380816;
+}
