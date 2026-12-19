@@ -1,0 +1,927 @@
+<div class="space-y-5">
+  <!-- Encabezado de sub-área y estado de permiso -->
+  <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
+    <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+      <div class="space-y-1.5">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-bold tracking-wider text-guinda-700 uppercase">
+            Almacén · Sub-área
+          </span>
+
+          @if (puedeEditar()) {
+            <span
+              class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700"
+            >
+              <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Z" />
+              </svg>
+              Acceso de edición habilitado
+            </span>
+          } @else {
+            <span
+              class="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800"
+            >
+              <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" />
+              </svg>
+              Modo solo lectura
+            </span>
+          }
+        </div>
+
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900">
+          {{ config().titulo }}
+        </h1>
+        <p class="max-w-3xl text-sm text-slate-500">
+          {{ config().subtitulo }}
+        </p>
+      </div>
+
+      <!-- Acciones principales -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          (click)="exportarInventarioCsv()"
+          class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:border-guinda-300 hover:bg-guinda-50 hover:text-guinda-700"
+        >
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+          </svg>
+          Exportar stock
+        </button>
+
+        <button
+          type="button"
+          (click)="exportarMovimientosCsv()"
+          class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:border-guinda-300 hover:bg-guinda-50 hover:text-guinda-700"
+        >
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
+          </svg>
+          @if (subAreaId() === 'laboratorio') {
+            Exportar ICI Lab
+          } @else {
+            Exportar ICI
+          }
+        </button>
+
+        @if (puedeConsolidarIci()) {
+          <button
+            type="button"
+            (click)="exportarIciConsolidado()"
+            class="inline-flex items-center gap-1.5 rounded-xl border border-guinda-200 bg-guinda-50 px-3.5 py-2 text-xs font-semibold text-guinda-800 transition hover:bg-guinda-100"
+          >
+            ICI Consolidado
+          </button>
+        }
+
+        @if (subAreaId() === 'programacion') {
+          <button
+            type="button"
+            (click)="abrirModalRequerimiento()"
+            [disabled]="!puedeEditar()"
+            [title]="puedeEditar() ? 'Crear requerimiento de compra' : 'Bloqueado: tu rol solo tiene consulta en Programación'"
+            class="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold transition"
+            [class.bg-guinda-700]="puedeEditar()"
+            [class.text-white]="puedeEditar()"
+            [class.hover:bg-guinda-800]="puedeEditar()"
+            [class.cursor-not-allowed]="!puedeEditar()"
+            [class.bg-slate-200]="!puedeEditar()"
+            [class.text-slate-500]="!puedeEditar()"
+          >
+            + Nuevo requerimiento
+          </button>
+        } @else {
+          <button
+            type="button"
+            (click)="abrirModalNuevoItem()"
+            [disabled]="!puedeEditar()"
+            [title]="puedeEditar() ? 'Agregar producto al sub-almacén' : 'Bloqueado: solo consulta'"
+            class="inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition"
+            [class.border-guinda-300]="puedeEditar()"
+            [class.bg-white]="puedeEditar()"
+            [class.text-guinda-700]="puedeEditar()"
+            [class.hover:bg-guinda-50]="puedeEditar()"
+            [class.cursor-not-allowed]="!puedeEditar()"
+            [class.border-slate-200]="!puedeEditar()"
+            [class.bg-slate-100]="!puedeEditar()"
+            [class.text-slate-400]="!puedeEditar()"
+          >
+            + Nuevo producto
+          </button>
+          <button
+            type="button"
+            (click)="abrirModalMovimiento()"
+            [disabled]="!puedeEditar()"
+            [title]="puedeEditar() ? 'Registrar ingreso o salida' : 'Bloqueado: tu rol no puede modificar esta área'"
+            class="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold transition"
+            [class.bg-guinda-700]="puedeEditar()"
+            [class.text-white]="puedeEditar()"
+            [class.hover:bg-guinda-800]="puedeEditar()"
+            [class.cursor-not-allowed]="!puedeEditar()"
+            [class.bg-slate-200]="!puedeEditar()"
+            [class.text-slate-500]="!puedeEditar()"
+          >
+            Registrar ingreso / salida
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- Banner de solo lectura cuando el rol no pertenece a esta sub-área -->
+    @if (!puedeEditar()) {
+      <div
+        class="mt-4 flex flex-col gap-3 rounded-xl border border-amber-200 bg-amber-50/90 px-4 py-3 text-xs text-amber-900 sm:flex-row sm:items-center sm:justify-between"
+      >
+        <div class="flex items-start gap-2.5">
+          <svg class="mt-0.5 h-4 w-4 shrink-0 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
+          </svg>
+          <p class="leading-relaxed">
+            Estás navegando como <strong>{{ rolActivo().nombre }}</strong>. Puedes visualizar todo el inventario,
+            historial y documentos de <strong>{{ config().titulo }}</strong>, pero las acciones de creación y
+            modificación están bloqueadas para tu rol.
+          </p>
+        </div>
+
+        @if (rolSugerido(); as rolArea) {
+          <button
+            type="button"
+            (click)="probarConRolDelArea()"
+            class="shrink-0 rounded-lg border border-amber-300 bg-white px-3 py-1.5 font-semibold text-amber-900 transition hover:bg-amber-100"
+          >
+            Probar como {{ rolArea.nombreCorto }}
+          </button>
+        }
+      </div>
+    }
+
+    @if (config().notaEspecial; as nota) {
+      <div
+        class="mt-3 flex items-center gap-2 rounded-xl border border-sky-200 bg-sky-50 px-4 py-2.5 text-xs font-medium text-sky-800"
+      >
+        <svg class="h-4 w-4 shrink-0 text-sky-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" />
+        </svg>
+        <span>{{ nota }}</span>
+      </div>
+    }
+  </section>
+
+  <!-- Notificación de feedback / validación RBAC -->
+  @if (aviso(); as alerta) {
+    <div
+      class="flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm font-medium"
+      [class.border-emerald-200]="alerta.tipo === 'ok'"
+      [class.bg-emerald-50]="alerta.tipo === 'ok'"
+      [class.text-emerald-800]="alerta.tipo === 'ok'"
+      [class.border-rose-200]="alerta.tipo === 'error'"
+      [class.bg-rose-50]="alerta.tipo === 'error'"
+      [class.text-rose-800]="alerta.tipo === 'error'"
+    >
+      <span>{{ alerta.mensaje }}</span>
+      <button
+        type="button"
+        (click)="cerrarAviso()"
+        class="rounded-md px-2 py-0.5 text-xs font-bold opacity-75 hover:opacity-100"
+      >
+        Cerrar
+      </button>
+    </div>
+  }
+
+  <!-- KPIs -->
+  @if (subAreaId() === 'programacion') {
+    <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+        <p class="text-xs font-medium text-slate-500">Presupuesto anual Farmacia</p>
+        <p class="mt-1 text-xl font-bold text-slate-900">S/ {{ formatearMoneda(presupuestoAnual) }}</p>
+      </div>
+      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+        <p class="text-xs font-medium text-slate-500">Monto comprometido</p>
+        <p class="mt-1 text-xl font-bold text-guinda-700">S/ {{ formatearMoneda(montoComprometido()) }}</p>
+        <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+          <div
+            class="h-full rounded-full bg-guinda-700 transition-all"
+            [style.width.%]="porcentajePresupuestoUsado()"
+          ></div>
+        </div>
+      </div>
+      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+        <p class="text-xs font-medium text-slate-500">Saldo disponible</p>
+        <p class="mt-1 text-xl font-bold text-emerald-700">S/ {{ formatearMoneda(presupuestoDisponible()) }}</p>
+      </div>
+      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+        <p class="text-xs font-medium text-slate-500">Ítems en alerta (Med. + Mat.)</p>
+        <p class="mt-1 text-xl font-bold text-amber-700">{{ totalEnAlerta() }}</p>
+      </div>
+    </section>
+  } @else {
+    <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+        <p class="text-xs font-medium text-slate-500">Productos registrados</p>
+        <p class="mt-1 text-2xl font-bold text-slate-900">{{ itemsSubArea().length }}</p>
+      </div>
+      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+        <p class="text-xs font-medium text-slate-500">Unidades en stock</p>
+        <p class="mt-1 text-2xl font-bold text-guinda-700">{{ stockTotalUnidades() }}</p>
+      </div>
+      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+        <p class="text-xs font-medium text-slate-500">En alerta / por vencer</p>
+        <p class="mt-1 text-2xl font-bold text-amber-700">{{ totalEnAlerta() }}</p>
+      </div>
+      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+        <p class="text-xs font-medium text-slate-500">Documentos emitidos</p>
+        <p class="mt-1 text-2xl font-bold text-slate-900">{{ movimientosSubArea().length }}</p>
+      </div>
+    </section>
+  }
+
+  <!-- Pestañas -->
+  <div class="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-2">
+    @if (subAreaId() === 'programacion') {
+      <button
+        type="button"
+        (click)="cambiarTab('requerimientos')"
+        class="rounded-xl px-4 py-2 text-sm font-semibold transition"
+        [class.bg-guinda-700]="tabActiva() === 'requerimientos'"
+        [class.text-white]="tabActiva() === 'requerimientos'"
+        [class.text-slate-600]="tabActiva() !== 'requerimientos'"
+        [class.hover:bg-guinda-50]="tabActiva() !== 'requerimientos'"
+      >
+        Requerimientos (3 meses)
+      </button>
+    }
+    <button
+      type="button"
+      (click)="cambiarTab('inventario')"
+      class="rounded-xl px-4 py-2 text-sm font-semibold transition"
+      [class.bg-guinda-700]="tabActiva() === 'inventario'"
+      [class.text-white]="tabActiva() === 'inventario'"
+      [class.text-slate-600]="tabActiva() !== 'inventario'"
+      [class.hover:bg-guinda-50]="tabActiva() !== 'inventario'"
+    >
+      @if (subAreaId() === 'programacion') {
+        Stock Med. y Mat. (Consulta)
+      } @else {
+        Inventario y Stock
+      }
+    </button>
+    <button
+      type="button"
+      (click)="cambiarTab('movimientos')"
+      class="rounded-xl px-4 py-2 text-sm font-semibold transition"
+      [class.bg-guinda-700]="tabActiva() === 'movimientos'"
+      [class.text-white]="tabActiva() === 'movimientos'"
+      [class.text-slate-600]="tabActiva() !== 'movimientos'"
+      [class.hover:bg-guinda-50]="tabActiva() !== 'movimientos'"
+    >
+      Ingresos, Salidas y Documentos
+    </button>
+    <button
+      type="button"
+      (click)="cambiarTab('flujo')"
+      class="rounded-xl px-4 py-2 text-sm font-semibold transition"
+      [class.bg-guinda-700]="tabActiva() === 'flujo'"
+      [class.text-white]="tabActiva() === 'flujo'"
+      [class.text-slate-600]="tabActiva() !== 'flujo'"
+      [class.hover:bg-guinda-50]="tabActiva() !== 'flujo'"
+    >
+      Funciones y Permisos
+    </button>
+  </div>
+
+  <!-- TAB: REQUERIMIENTOS (Solo Programación) -->
+  @if (tabActiva() === 'requerimientos' && subAreaId() === 'programacion') {
+    <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[780px] text-left text-sm">
+          <thead class="border-b border-slate-200 bg-slate-50 text-xs font-semibold tracking-wide text-slate-500 uppercase">
+            <tr>
+              <th class="px-4 py-3">Código / Fecha</th>
+              <th class="px-4 py-3">Destino</th>
+              <th class="px-4 py-3">Producto</th>
+              <th class="px-4 py-3 text-right">Cobertura</th>
+              <th class="px-4 py-3 text-right">Cant. sugerida</th>
+              <th class="px-4 py-3 text-right">Monto est.</th>
+              <th class="px-4 py-3">Estado</th>
+              <th class="px-4 py-3 text-right">Acciones</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            @for (req of requerimientos(); track req.id) {
+              <tr class="hover:bg-slate-50/70">
+                <td class="px-4 py-3">
+                  <p class="font-semibold text-guinda-700">{{ req.codigo }}</p>
+                  <p class="text-xs text-slate-400">{{ req.fecha }}</p>
+                </td>
+                <td class="px-4 py-3">
+                  <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
+                    {{ nombresSubAreas[req.subAreaDestino] }}
+                  </span>
+                </td>
+                <td class="px-4 py-3">
+                  <p class="font-medium text-slate-900">{{ req.itemNombre }}</p>
+                  <p class="text-xs text-slate-500">{{ req.presentacion }} · Stock: {{ req.stockActual }} · Cons./mes: {{ req.consumoMensual }}</p>
+                </td>
+                <td class="px-4 py-3 text-right font-medium text-slate-700">{{ req.mesesCobertura }} mes(es)</td>
+                <td class="px-4 py-3 text-right font-bold text-slate-900">{{ req.cantidadSugerida }}</td>
+                <td class="px-4 py-3 text-right font-semibold text-slate-900">S/ {{ formatearMoneda(req.montoEstimado) }}</td>
+                <td class="px-4 py-3">
+                  <span
+                    class="rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize"
+                    [class.bg-slate-100]="req.estado === 'borrador'"
+                    [class.text-slate-700]="req.estado === 'borrador'"
+                    [class.bg-amber-50]="req.estado === 'aprobado'"
+                    [class.text-amber-800]="req.estado === 'aprobado'"
+                    [class.bg-emerald-50]="req.estado === 'ejecutado'"
+                    [class.text-emerald-700]="req.estado === 'ejecutado'"
+                  >
+                    {{ req.estado }}
+                  </span>
+                </td>
+                <td class="px-4 py-3">
+                  <div class="flex items-center justify-end gap-1.5">
+                    @if (puedeEditar() && req.estado === 'borrador') {
+                      <button
+                        type="button"
+                        (click)="cambiarEstadoReq(req, 'aprobado')"
+                        class="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800 hover:bg-amber-100"
+                      >
+                        Aprobar
+                      </button>
+                    }
+                    @if (puedeEditar() && req.estado === 'aprobado') {
+                      <button
+                        type="button"
+                        (click)="cambiarEstadoReq(req, 'ejecutado')"
+                        class="rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-100"
+                      >
+                        Ejecutar OC
+                      </button>
+                    }
+                    <button
+                      type="button"
+                      (click)="imprimirRequerimiento(req)"
+                      class="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:border-guinda-300 hover:text-guinda-700"
+                    >
+                      PDF
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+
+  <!-- TAB: INVENTARIO -->
+  @if (tabActiva() === 'inventario') {
+    <section class="space-y-4">
+      <div class="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:flex-row sm:items-center sm:justify-between">
+        <div class="relative flex-1 max-w-md">
+          <svg class="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+          </svg>
+          <input
+            type="text"
+            [ngModel]="busqueda()"
+            (ngModelChange)="busqueda.set($event)"
+            placeholder="Buscar por código, producto, lote o ubicación..."
+            class="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pr-3 pl-9 text-sm focus:border-guinda-500 focus:bg-white focus:outline-none"
+          />
+        </div>
+
+        <div class="flex flex-wrap gap-1.5">
+          @for (f of filtrosEstado; track f.id) {
+            <button
+              type="button"
+              (click)="setFiltroEstado(f.id)"
+              class="rounded-full px-3 py-1 text-xs font-semibold transition"
+              [class.bg-guinda-700]="filtroEstado() === f.id"
+              [class.text-white]="filtroEstado() === f.id"
+              [class.bg-slate-100]="filtroEstado() !== f.id"
+              [class.text-slate-600]="filtroEstado() !== f.id"
+              [class.hover:bg-slate-200]="filtroEstado() !== f.id"
+            >
+              {{ f.label }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[820px] text-left text-sm">
+            <thead class="border-b border-slate-200 bg-slate-50 text-xs font-semibold tracking-wide text-slate-500 uppercase">
+              <tr>
+                <th class="px-4 py-3">Código / Lote</th>
+                <th class="px-4 py-3">Producto</th>
+                @if (subAreaId() === 'programacion') {
+                  <th class="px-4 py-3">Sub-área</th>
+                }
+                <th class="px-4 py-3">Vencimiento</th>
+                <th class="px-4 py-3 text-right">Stock</th>
+                <th class="px-4 py-3 text-right">Mín.</th>
+                <th class="px-4 py-3">Estado</th>
+                <th class="px-4 py-3 text-right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              @for (item of itemsFiltrados(); track item.id) {
+                @let estado = estadoStock(item);
+                <tr class="hover:bg-slate-50/70">
+                  <td class="px-4 py-3">
+                    <p class="font-semibold text-guinda-700">{{ item.codigo }}</p>
+                    <p class="text-xs text-slate-400">Lote: {{ item.lote }}</p>
+                  </td>
+                  <td class="px-4 py-3">
+                    <p class="font-medium text-slate-900">{{ item.nombre }}</p>
+                    <p class="text-xs text-slate-500">{{ item.presentacion }} · {{ item.ubicacion }}</p>
+                  </td>
+                  @if (subAreaId() === 'programacion') {
+                    <td class="px-4 py-3">
+                      <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
+                        {{ nombresSubAreas[item.subAreaId] }}
+                      </span>
+                    </td>
+                  }
+                  <td class="px-4 py-3 text-xs font-medium text-slate-700">{{ item.vencimiento }}</td>
+                  <td class="px-4 py-3 text-right text-sm font-bold text-slate-900">{{ item.stock }}</td>
+                  <td class="px-4 py-3 text-right text-xs text-slate-500">{{ item.stockMinimo }}</td>
+                  <td class="px-4 py-3">
+                    <span
+                      class="rounded-full px-2.5 py-0.5 text-xs font-semibold"
+                      [class.bg-emerald-50]="estado === 'disponible'"
+                      [class.text-emerald-700]="estado === 'disponible'"
+                      [class.bg-amber-50]="estado === 'bajo' || estado === 'por-vencer'"
+                      [class.text-amber-800]="estado === 'bajo' || estado === 'por-vencer'"
+                      [class.bg-rose-50]="estado === 'critico'"
+                      [class.text-rose-700]="estado === 'critico'"
+                    >
+                      {{ etiquetaEstado(estado) }}
+                    </span>
+                  </td>
+                  <td class="px-4 py-3">
+                    <div class="flex items-center justify-end gap-1.5">
+                      @if (subAreaId() === 'programacion') {
+                        <button
+                          type="button"
+                          (click)="abrirModalRequerimiento(item)"
+                          [disabled]="!puedeEditar()"
+                          class="rounded-lg border px-2.5 py-1 text-xs font-semibold transition"
+                          [class.border-guinda-200]="puedeEditar()"
+                          [class.bg-guinda-50]="puedeEditar()"
+                          [class.text-guinda-700]="puedeEditar()"
+                          [class.hover:bg-guinda-100]="puedeEditar()"
+                          [class.cursor-not-allowed]="!puedeEditar()"
+                          [class.border-slate-200]="!puedeEditar()"
+                          [class.bg-slate-100]="!puedeEditar()"
+                          [class.text-slate-400]="!puedeEditar()"
+                        >
+                          Programar
+                        </button>
+                      } @else if (puedeEditar()) {
+                        <button
+                          type="button"
+                          (click)="abrirModalEditarItem(item)"
+                          class="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:border-guinda-300 hover:text-guinda-700"
+                        >
+                          Editar
+                        </button>
+                        <button
+                          type="button"
+                          (click)="abrirModalMovimiento(item)"
+                          class="rounded-lg border border-guinda-200 bg-guinda-50 px-2.5 py-1 text-xs font-semibold text-guinda-700 hover:bg-guinda-100"
+                        >
+                          Mover
+                        </button>
+                      } @else {
+                        <span class="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-500">
+                          <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                          </svg>
+                          Solo lectura
+                        </span>
+                      }
+                    </div>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="8" class="px-4 py-10 text-center text-sm text-slate-500">
+                    No se encontraron productos con el filtro actual.
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  }
+
+  <!-- TAB: MOVIMIENTOS Y DOCUMENTOS -->
+  @if (tabActiva() === 'movimientos') {
+    <section class="space-y-4">
+      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+        <div class="relative max-w-md">
+          <svg class="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+          </svg>
+          <input
+            type="text"
+            [ngModel]="busqueda()"
+            (ngModelChange)="busqueda.set($event)"
+            placeholder="Buscar documento, producto, origen, destino o usuario..."
+            class="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pr-3 pl-9 text-sm focus:border-guinda-500 focus:bg-white focus:outline-none"
+          />
+        </div>
+      </div>
+
+      <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[860px] text-left text-sm">
+            <thead class="border-b border-slate-200 bg-slate-50 text-xs font-semibold tracking-wide text-slate-500 uppercase">
+              <tr>
+                <th class="px-4 py-3">Documento / Fecha</th>
+                <th class="px-4 py-3">Movimiento</th>
+                <th class="px-4 py-3">Producto</th>
+                <th class="px-4 py-3 text-right">Cant.</th>
+                <th class="px-4 py-3">Origen → Destino</th>
+                <th class="px-4 py-3">Responsable</th>
+                <th class="px-4 py-3 text-right">Comprobante</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              @for (mov of movimientosFiltrados(); track mov.id) {
+                <tr class="hover:bg-slate-50/70">
+                  <td class="px-4 py-3">
+                    <p class="font-semibold text-guinda-700">{{ mov.codigoDocumento }}</p>
+                    <p class="text-xs text-slate-400">{{ formatearFechaHora(mov.fechaHora) }}</p>
+                  </td>
+                  <td class="px-4 py-3">
+                    <span
+                      class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold"
+                      [class.bg-emerald-50]="mov.direccion === 'ingreso'"
+                      [class.text-emerald-700]="mov.direccion === 'ingreso'"
+                      [class.bg-sky-50]="mov.direccion === 'salida'"
+                      [class.text-sky-700]="mov.direccion === 'salida'"
+                    >
+                      {{ mov.direccion === 'ingreso' ? 'Ingreso' : 'Salida' }}
+                    </span>
+                    <p class="mt-0.5 text-xs text-slate-600">{{ mov.tipoEtiqueta }}</p>
+                  </td>
+                  <td class="px-4 py-3">
+                    <p class="font-medium text-slate-900">{{ mov.itemNombre }}</p>
+                    <p class="text-xs text-slate-400">{{ mov.itemCodigo }} · Ref: {{ mov.documentoReferencia }}</p>
+                  </td>
+                  <td class="px-4 py-3 text-right font-bold"
+                    [class.text-emerald-700]="mov.direccion === 'ingreso'"
+                    [class.text-sky-700]="mov.direccion === 'salida'"
+                  >
+                    {{ mov.direccion === 'ingreso' ? '+' : '-' }}{{ mov.cantidad }}
+                  </td>
+                  <td class="px-4 py-3 text-xs text-slate-600">
+                    <p><strong class="text-slate-800">{{ mov.origen }}</strong></p>
+                    <p class="text-slate-400">→ {{ mov.destino }}</p>
+                  </td>
+                  <td class="px-4 py-3 text-xs">
+                    <p class="font-semibold text-slate-800">{{ mov.usuarioNombre }}</p>
+                    <p class="text-slate-400">{{ mov.usuarioRol }}</p>
+                  </td>
+                  <td class="px-4 py-3 text-right">
+                    <button
+                      type="button"
+                      (click)="imprimirMovimiento(mov)"
+                      class="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:border-guinda-300 hover:bg-guinda-50 hover:text-guinda-700"
+                    >
+                      Imprimir / PDF
+                    </button>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="7" class="px-4 py-10 text-center text-sm text-slate-500">
+                    No hay movimientos registrados para esta búsqueda.
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  }
+
+  <!-- TAB: FUNCIONES Y PERMISOS -->
+  @if (tabActiva() === 'flujo') {
+    <section class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">Funciones asignadas (según documento)</h2>
+          <p class="mt-2 text-sm leading-relaxed text-slate-600">{{ config().funcionDocumento }}</p>
+        </div>
+        <div class="border-t border-slate-100 pt-4">
+          <h3 class="text-xs font-bold tracking-wider text-guinda-700 uppercase">
+            Conexión en el diagrama
+          </h3>
+          <p class="mt-1 text-sm text-slate-600">{{ config().flujoDiagrama }}</p>
+        </div>
+      </div>
+
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-base font-bold text-slate-900">Roles con acceso de edición aquí</h2>
+          <button
+            type="button"
+            (click)="abrirMatrizPermisos()"
+            class="rounded-lg border border-guinda-200 bg-guinda-50 px-3 py-1.5 text-xs font-semibold text-guinda-700 hover:bg-guinda-100"
+          >
+            Ver matriz completa
+          </button>
+        </div>
+        <div class="space-y-2">
+          @for (rol of rolesConEdicion(); track rol.id) {
+            <div class="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5">
+              <div>
+                <p class="text-sm font-semibold text-emerald-900">{{ rol.nombre }}</p>
+                <p class="text-xs text-emerald-700">{{ rol.usuarioEjemplo }}</p>
+              </div>
+              <span class="rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
+                Editar + Ver
+              </span>
+            </div>
+          }
+        </div>
+        <p class="text-xs text-slate-500">
+          Los demás roles de Almacén y Farmacia Clínica mantienen acceso de <strong>solo lectura</strong>
+          para consultar stock, movimientos e imprimir/exportar documentos.
+        </p>
+      </div>
+    </section>
+  }
+</div>
+
+<!-- Modal: Nuevo / Editar Producto -->
+@if (modalItemAbierto()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-xs">
+    <div class="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-xl">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-lg font-bold text-slate-900">
+          {{ itemEditandoId() ? 'Editar producto' : 'Nuevo producto en ' + config().titulo }}
+        </h3>
+        <button type="button" (click)="cerrarModalItem()" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          ✕
+        </button>
+      </div>
+
+      <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Código *</label>
+          <input type="text" [ngModel]="formItemCodigo()" (ngModelChange)="formItemCodigo.set($event)" placeholder="Ej. MM-0400" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Lote</label>
+          <input type="text" [ngModel]="formItemLote()" (ngModelChange)="formItemLote.set($event)" placeholder="Ej. LT-2026-01" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="text-xs font-semibold text-slate-600">Nombre del producto *</label>
+          <input type="text" [ngModel]="formItemNombre()" (ngModelChange)="formItemNombre.set($event)" placeholder="Descripción completa" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Presentación</label>
+          <input type="text" [ngModel]="formItemPresentacion()" (ngModelChange)="formItemPresentacion.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Fecha de vencimiento</label>
+          <input type="date" [ngModel]="formItemVencimiento()" (ngModelChange)="formItemVencimiento.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Stock actual</label>
+          <input type="number" min="0" [ngModel]="formItemStock()" (ngModelChange)="formItemStock.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Stock mínimo</label>
+          <input type="number" min="0" [ngModel]="formItemStockMinimo()" (ngModelChange)="formItemStockMinimo.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Consumo mensual</label>
+          <input type="number" min="0" [ngModel]="formItemConsumoMensual()" (ngModelChange)="formItemConsumoMensual.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Precio unitario (S/)</label>
+          <input type="number" min="0" step="0.1" [ngModel]="formItemPrecio()" (ngModelChange)="formItemPrecio.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Ubicación física</label>
+          <input type="text" [ngModel]="formItemUbicacion()" (ngModelChange)="formItemUbicacion.set($event)" placeholder="Ej. Estante A-04" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Fuente de ingreso</label>
+          <input type="text" [ngModel]="formItemFuente()" (ngModelChange)="formItemFuente.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
+        </div>
+      </div>
+
+      <div class="mt-6 flex justify-end gap-2">
+        <button type="button" (click)="cerrarModalItem()" class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+          Cancelar
+        </button>
+        <button type="button" (click)="guardarItem()" class="rounded-xl bg-guinda-700 px-4 py-2 text-sm font-semibold text-white hover:bg-guinda-800">
+          Guardar producto
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Modal: Registrar Ingreso / Salida -->
+@if (modalMovimientoAbierto()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-xs">
+    <div class="w-full max-w-xl rounded-2xl bg-white p-6 shadow-xl">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Registrar movimiento</h3>
+          <p class="text-xs text-slate-500">Se generará automáticamente un documento imprimible / PDF.</p>
+        </div>
+        <button type="button" (click)="cerrarModalMovimiento()" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          ✕
+        </button>
+      </div>
+
+      <div class="mt-4 space-y-3">
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Tipo de movimiento</label>
+          <select [ngModel]="formMovTipo()" (ngModelChange)="formMovTipo.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none">
+            @for (op of config().tiposMovimiento; track op.tipo) {
+              <option [ngValue]="op.tipo">{{ op.etiqueta }} ({{ op.direccion === 'ingreso' ? 'Ingreso' : 'Salida' }})</option>
+            }
+          </select>
+          @if (opcionMovimientoSeleccionada(); as opSel) {
+            <p class="mt-1 text-xs text-slate-500">{{ opSel.descripcion }}</p>
+          }
+        </div>
+
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Producto</label>
+          <select [ngModel]="formMovItemId()" (ngModelChange)="formMovItemId.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none">
+            @for (item of itemsSubArea(); track item.id) {
+              <option [ngValue]="item.id">{{ item.codigo }} — {{ item.nombre }} (Stock: {{ item.stock }})</option>
+            }
+          </select>
+        </div>
+
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <label class="text-xs font-semibold text-slate-600">Cantidad</label>
+            <input type="number" min="1" [ngModel]="formMovCantidad()" (ngModelChange)="formMovCantidad.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
+            @if (itemSeleccionadoMovimiento(); as sel) {
+              <p class="mt-1 text-[11px] text-slate-400">Stock actual disponible: {{ sel.stock }}</p>
+            }
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-600">Doc. de referencia (PECOSA / OC / Guía)</label>
+            <input type="text" [ngModel]="formMovRef()" (ngModelChange)="formMovRef.set($event)" placeholder="Ej. PECOSA-2026-089" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-600">Origen</label>
+            <input type="text" list="origenes-list" [ngModel]="formMovOrigen()" (ngModelChange)="formMovOrigen.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
+            <datalist id="origenes-list">
+              @for (o of config().origenesSugeridos; track o) {
+                <option [value]="o"></option>
+              }
+            </datalist>
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-600">Destino</label>
+            <input type="text" list="destinos-list" [ngModel]="formMovDestino()" (ngModelChange)="formMovDestino.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
+            <datalist id="destinos-list">
+              @for (d of config().destinosSugeridos; track d) {
+                <option [value]="d"></option>
+              }
+            </datalist>
+          </div>
+        </div>
+
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Observaciones</label>
+          <textarea rows="2" [ngModel]="formMovObs()" (ngModelChange)="formMovObs.set($event)" placeholder="Detalle adicional para el comprobante..." class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none"></textarea>
+        </div>
+      </div>
+
+      <div class="mt-6 flex justify-end gap-2">
+        <button type="button" (click)="cerrarModalMovimiento()" class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+          Cancelar
+        </button>
+        <button type="button" (click)="guardarMovimiento()" class="rounded-xl bg-guinda-700 px-4 py-2 text-sm font-semibold text-white hover:bg-guinda-800">
+          Registrar y generar documento
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Modal: Nuevo Requerimiento (Programación) -->
+@if (modalReqAbierto()) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-xs">
+    <div class="w-full max-w-xl rounded-2xl bg-white p-6 shadow-xl">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Nuevo requerimiento de compra</h3>
+          <p class="text-xs text-slate-500">Proyección de cobertura de hasta 3 meses según presupuesto.</p>
+        </div>
+        <button type="button" (click)="cerrarModalReq()" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          ✕
+        </button>
+      </div>
+
+      <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div class="sm:col-span-2">
+          <label class="text-xs font-semibold text-slate-600">Sub-área destino</label>
+          <select [ngModel]="formReqDestino()" (ngModelChange)="formReqDestino.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none">
+            <option value="medicamentos">Medicamentos</option>
+            <option value="material-medico">Material Médico</option>
+          </select>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="text-xs font-semibold text-slate-600">Producto *</label>
+          <input type="text" [ngModel]="formReqNombre()" (ngModelChange)="formReqNombre.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Stock actual</label>
+          <input type="number" min="0" [ngModel]="formReqStockActual()" (ngModelChange)="formReqStockActual.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Consumo mensual</label>
+          <input type="number" min="1" [ngModel]="formReqConsumoMensual()" (ngModelChange)="formReqConsumoMensual.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Meses de cobertura (máx. 3)</label>
+          <select [ngModel]="formReqMeses()" (ngModelChange)="formReqMeses.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none">
+            <option [ngValue]="1">1 mes</option>
+            <option [ngValue]="2">2 meses</option>
+            <option [ngValue]="3">3 meses</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Precio unitario (S/)</label>
+          <input type="number" min="0" step="0.1" [ngModel]="formReqPrecio()" (ngModelChange)="formReqPrecio.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
+        </div>
+        <div class="sm:col-span-2 rounded-xl border border-guinda-200 bg-guinda-50 p-3 text-xs">
+          <div class="flex justify-between font-semibold text-guinda-900">
+            <span>Cantidad sugerida a comprar:</span>
+            <span>{{ reqCantidadSugeridaPreview() }} unidades</span>
+          </div>
+          <div class="mt-1 flex justify-between font-bold text-guinda-800">
+            <span>Monto estimado:</span>
+            <span>S/ {{ formatearMoneda(reqMontoEstimadoPreview()) }}</span>
+          </div>
+          <p class="mt-1 text-[11px] text-guinda-700">
+            Saldo presupuestal disponible: S/ {{ formatearMoneda(presupuestoDisponible()) }}
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-6 flex justify-end gap-2">
+        <button type="button" (click)="cerrarModalReq()" class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+          Cancelar
+        </button>
+        <button type="button" (click)="guardarRequerimiento()" class="rounded-xl bg-guinda-700 px-4 py-2 text-sm font-semibold text-white hover:bg-guinda-800">
+          Generar requerimiento
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Modal: Comprobante recién generado -->
+@if (documentoGenerado(); as doc) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-xs">
+    <div class="w-full max-w-md rounded-2xl bg-white p-6 text-center shadow-xl">
+      <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5" />
+        </svg>
+      </div>
+      <h3 class="mt-3 text-lg font-bold text-slate-900">Documento generado</h3>
+      <p class="mt-1 text-sm font-semibold text-guinda-700">{{ doc.codigoDocumento }}</p>
+      <p class="mt-2 text-xs text-slate-600">
+        {{ doc.tipoEtiqueta }} · {{ doc.itemNombre }} ({{ doc.direccion === 'ingreso' ? '+' : '-' }}{{ doc.cantidad }})
+      </p>
+      <p class="mt-1 text-[11px] text-slate-400">
+        Registrado por {{ doc.usuarioNombre }} ({{ doc.usuarioRol }})
+      </p>
+      <div class="mt-6 flex justify-center gap-2">
+        <button type="button" (click)="cerrarDocumentoGenerado()" class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+          Cerrar
+        </button>
+        <button type="button" (click)="imprimirMovimiento(doc)" class="rounded-xl bg-guinda-700 px-4 py-2 text-sm font-semibold text-white hover:bg-guinda-800">
+          Imprimir / Guardar PDF
+        </button>
+      </div>
+    </div>
+  </div>
+}
