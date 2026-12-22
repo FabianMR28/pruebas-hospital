@@ -165,6 +165,13 @@ export class GestionService {
     this._categoriaSeleccionada.set(categoria);
   }
 
+  seleccionarSubAreaAlmacen(subAreaId: string): void {
+    const areaAlmacen = this.areas.find((a) => a.id === 'almacen');
+    const cat = areaAlmacen?.categorias.find((c) => c.id === subAreaId) ?? null;
+    this._areaSeleccionadaId.set('almacen');
+    this._categoriaSeleccionada.set(cat);
+  }
+
   volverAlArea(): void {
     this._categoriaSeleccionada.set(null);
   }

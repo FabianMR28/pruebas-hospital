@@ -19,6 +19,7 @@ export class AdminLayout {
   protected readonly sidebarColapsado = signal(false);
   protected readonly sidebarMovilAbierto = signal(false);
   protected readonly hoverFarmacia = signal(false);
+  protected readonly menuFarmaciaAbierto = signal(true);
   protected readonly menuRolesAbierto = signal(false);
 
   protected readonly areas = this.gestionService.areas;
@@ -45,6 +46,10 @@ export class AdminLayout {
 
   protected abrirDesplegableFarmacia(): void {
     this.hoverFarmacia.set(true);
+  }
+
+  protected alternarMenuFarmacia(): void {
+    this.menuFarmaciaAbierto.update((v) => !v);
   }
 
   protected cerrarDesplegableFarmacia(): void {
@@ -79,6 +84,7 @@ export class AdminLayout {
 
   protected seleccionarArea(areaId: AreaFarmaciaId): void {
     this.gestionService.seleccionarArea(areaId);
+    this.menuFarmaciaAbierto.set(true);
     this.cerrarSidebarMovil();
     if (this.router.url !== '/panel-gestion') {
       void this.router.navigate(['/panel-gestion']);

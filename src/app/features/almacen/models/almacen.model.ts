@@ -1,6 +1,53 @@
 import { AlmacenSubAreaId } from '../../../core/auth/roles.model';
 
-export type EstadoStock = 'disponible' | 'bajo' | 'critico' | 'por-vencer';
+export type EstadoStockNivel = 'disponible' | 'bajo' | 'critico' | 'agotado';
+export type EstadoVencimientoNivel = 'vigente' | 'por-vencer' | 'vencido' | 'no-vence';
+export type EstadoStock = EstadoStockNivel | 'por-vencer' | 'vencido';
+
+export type TipoProductoId =
+  | 'medicamento'
+  | 'material-medico'
+  | 'reactivo-laboratorio'
+  | 'alto-costo'
+  | 'biologico-vacuna'
+  | 'controlado-psicotropico'
+  | 'solucion-suero';
+
+export interface OpcionTipoProducto {
+  id: TipoProductoId;
+  etiqueta: string;
+  etiquetaCorta: string;
+}
+
+export const TIPOS_PRODUCTO: OpcionTipoProducto[] = [
+  { id: 'medicamento', etiqueta: 'Medicamento', etiquetaCorta: 'Medicamento' },
+  { id: 'material-medico', etiqueta: 'Material Médico / Insumo', etiquetaCorta: 'Mat. Médico' },
+  { id: 'reactivo-laboratorio', etiqueta: 'Reactivo / Diagnóstico Lab.', etiquetaCorta: 'Reactivo' },
+  { id: 'alto-costo', etiqueta: 'Material de Alto Costo / Prótesis', etiquetaCorta: 'Alto Costo' },
+  { id: 'biologico-vacuna', etiqueta: 'Biológico / Vacuna', etiquetaCorta: 'Biológico' },
+  { id: 'controlado-psicotropico', etiqueta: 'Controlado / Psicotrópico', etiquetaCorta: 'Controlado' },
+  { id: 'solucion-suero', etiqueta: 'Solución / Suero IV', etiquetaCorta: 'Solución' },
+];
+
+export const PRESENTACIONES_COMUNES: string[] = [
+  'Unidad',
+  'Unidad estéril',
+  'Tableta / Blíster',
+  'Blíster x 100 tab.',
+  'Caja tratamiento x 60 tab.',
+  'Frasco ampolla',
+  'Frasco x 30 tab.',
+  'Ampolla',
+  'Vial multidosis (10 dosis)',
+  'Caja x 100 unid.',
+  'Caja x 50 pares',
+  'Caja x 25 pruebas',
+  'Caja x 20 unid.',
+  'Paquete x 25 unid.',
+  'Gradilla x 100 unid.',
+  'Galón x 20 L',
+  'Set completo',
+];
 
 export type TipoMovimientoAlmacen =
   | 'ingreso-compra'
@@ -12,7 +59,9 @@ export type TipoMovimientoAlmacen =
   | 'salida-operaciones'
   | 'devolucion-vencimiento'
   | 'reingreso-sobrante'
-  | 'salida-laboratorio';
+  | 'salida-laboratorio'
+  | 'ajuste-ingreso'
+  | 'ajuste-salida';
 
 export type DireccionMovimiento = 'ingreso' | 'salida';
 
@@ -24,20 +73,52 @@ export interface OpcionTipoMovimiento {
   descripcion: string;
 }
 
+export interface LoteProducto {
+  id: string;
+  codigoLote: string;
+  vencimiento: string; // YYYY-MM-DD o '' si noVence
+  noVence: boolean;
+  stock: number;
+  ubicacion: string;
+  fechaIngreso: string; // YYYY-MM-DD
+  activo: boolean;
+}
+
+export interface EvaluacionAlertasItem {
+  estadoStock: EstadoStockNivel;
+  estadoVencimiento: EstadoVencimientoNivel;
+  diasParaVencerMin: number | null;
+  lotesPorVencer: number;
+  lotesVencidos: number;
+  tieneAlertaStock: boolean;
+  tieneAlertaVencimiento: boolean;
+  tieneAlgunaAlerta: boolean;
+}
+
 export interface ItemInventario {
   id: string;
   codigo: string;
   subAreaId: AlmacenSubAreaId;
+  tipoProducto: TipoProductoId;
   nombre: string;
   presentacion: string;
+  /** Código de lote resumen (el próximo a vencer o principal). */
   lote: string;
-  vencimiento: string; // YYYY-MM-DD
+  /** Fecha de vencimiento más próxima (YYYY-MM-DD) o '' si noVence. */
+  vencimiento: string;
+  noVence: boolean;
+  /** Días antes del vencimiento para activar alerta personalizada por producto. */
+  diasAlertaVencimiento: number;
+  /** Lista de lotes del producto. El stock total siempre coincide con la suma de lotes activos. */
+  lotes: LoteProducto[];
   stock: number;
   stockMinimo: number;
+  stockCritico: number;
   consumoMensual: number;
   precioUnitario: number;
   ubicacion: string;
   fuente: string;
+  activo: boolean;
   observacion?: string;
 }
 
@@ -52,13 +133,74 @@ export interface MovimientoAlmacen {
   itemId: string;
   itemCodigo: string;
   itemNombre: string;
+  loteId?: string;
+  loteCodigo: string;
+  loteVencimiento?: string;
   cantidad: number;
+  precioUnitario: number;
   origen: string;
   destino: string;
   documentoReferencia: string;
+  asunto: string;
   observaciones: string;
   usuarioNombre: string;
   usuarioRol: string;
+  confirmadoPor: string;
+}
+
+export type TipoAccionAuditoria =
+  | 'creacion-producto'
+  | 'edicion-producto'
+  | 'gestion-lote'
+  | 'cambio-estado-activo'
+  | 'movimiento-almacen';
+
+export interface CambioCampoAuditoria {
+  campo: string;
+  anterior: string;
+  nuevo: string;
+}
+
+export interface DocumentoAuditoria {
+  id: string;
+  codigoDocumento: string;
+  fechaHora: string; // ISO string
+  subAreaId: AlmacenSubAreaId;
+  accion: TipoAccionAuditoria;
+  accionEtiqueta: string;
+  asunto: string;
+  itemId: string;
+  itemCodigo: string;
+  itemNombre: string;
+  loteCodigo?: string;
+  detalleResumen: string;
+  cambios: CambioCampoAuditoria[];
+  usuarioNombre: string;
+  usuarioRol: string;
+  confirmadoPor: string;
+  movimientoId?: string;
+}
+
+export interface FilaKardex {
+  movimiento: MovimientoAlmacen;
+  entrada: number;
+  salida: number;
+  saldo: number;
+  valorEntrada: number;
+  valorSalida: number;
+  valorSaldo: number;
+}
+
+export interface ResumenKardex {
+  saldoInicial: number;
+  totalEntradas: number;
+  totalSalidas: number;
+  saldoFinal: number;
+  valorInicial: number;
+  valorEntradas: number;
+  valorSalidas: number;
+  valorFinal: number;
+  filas: FilaKardex[];
 }
 
 export type EstadoRequerimiento = 'borrador' | 'aprobado' | 'ejecutado';
@@ -79,6 +221,7 @@ export interface RequerimientoProgramacion {
   estado: EstadoRequerimiento;
   creadoPor: string;
   usuarioRol: string;
+  confirmadoPor?: string;
   observaciones: string;
 }
 
@@ -99,6 +242,7 @@ export interface ResultadoOperacion<T = undefined> {
   codigoEstado: 200 | 400 | 403 | 404;
   mensaje: string;
   data?: T;
+  auditoria?: DocumentoAuditoria;
 }
 
 export const OPCIONES_TIPO_MOVIMIENTO: Record<TipoMovimientoAlmacen, OpcionTipoMovimiento> = {
@@ -163,7 +307,8 @@ export const OPCIONES_TIPO_MOVIMIENTO: Record<TipoMovimientoAlmacen, OpcionTipoM
     etiqueta: 'Reingreso por Devolución / Sobrante',
     direccion: 'ingreso',
     prefijoDoc: 'REI',
-    descripcion: 'Reingreso trazable de sobrantes devueltos por Medicina o sub-farmacias (reemplaza ajuste genérico).',
+    descripcion:
+      'Reingreso trazable de sobrantes devueltos por Medicina o sub-farmacias (reemplaza ajuste genérico).',
   },
   'salida-laboratorio': {
     tipo: 'salida-laboratorio',
@@ -171,6 +316,20 @@ export const OPCIONES_TIPO_MOVIMIENTO: Record<TipoMovimientoAlmacen, OpcionTipoM
     direccion: 'salida',
     prefijoDoc: 'LAB',
     descripcion: 'Registro interno para elaboración del ICI independiente de Laboratorio.',
+  },
+  'ajuste-ingreso': {
+    tipo: 'ajuste-ingreso',
+    etiqueta: 'Ajuste de Inventario (Ingreso)',
+    direccion: 'ingreso',
+    prefijoDoc: 'AJI',
+    descripcion: 'Ajuste positivo registrado tras verificación o actualización de lote.',
+  },
+  'ajuste-salida': {
+    tipo: 'ajuste-salida',
+    etiqueta: 'Ajuste de Inventario (Salida)',
+    direccion: 'salida',
+    prefijoDoc: 'AJS',
+    descripcion: 'Ajuste negativo registrado tras verificación o actualización de lote.',
   },
 };
 
@@ -218,8 +377,7 @@ export const CONFIG_SUBAREAS: Record<AlmacenSubAreaId, SubAreaConfig> = {
     subtitulo: 'Control de fármacos, CENARES y devoluciones por vencimiento',
     funcionDocumento:
       'Gestión exclusiva de ingresos y salidas de medicamentos. Registra en el sistema las compras ejecutadas por Programación y los abastecimientos enviados por CENARES mediante PECOSA.',
-    flujoDiagrama:
-      'Abastece a Farmacia Central (Dispensación) y recibe devoluciones por vencimiento.',
+    flujoDiagrama: 'Abastece a Farmacia Central (Dispensación) y recibe devoluciones por vencimiento.',
     tiposMovimiento: [
       OPCIONES_TIPO_MOVIMIENTO['ingreso-compra'],
       OPCIONES_TIPO_MOVIMIENTO['ingreso-pecosa'],
@@ -260,7 +418,7 @@ export const CONFIG_SUBAREAS: Record<AlmacenSubAreaId, SubAreaConfig> = {
       'Registro de ingresos de material de alto costo (de procedencia externa) y abastecimiento exclusivo hacia la Farmacia de Sala de Operaciones. Asimismo, gestiona la recepción y reingreso de medicamentos o insumos sobrantes devueltos por servicios como Medicina o por las distintas sub-farmacias.',
     flujoDiagrama: 'Abastece directamente y de forma exclusiva a Farmacia de Sala de Operaciones.',
     notaEspecial:
-      'Mejora aplicada: los sobrantes se registran como "Reingreso por Devolución" trazable en lugar de ajuste genérico de inventario.',
+      'Los sobrantes se registran como "Reingreso por Devolución" trazable en lugar de ajuste genérico.',
     tiposMovimiento: [
       OPCIONES_TIPO_MOVIMIENTO['ingreso-externo'],
       OPCIONES_TIPO_MOVIMIENTO['salida-operaciones'],

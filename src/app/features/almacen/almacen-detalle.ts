@@ -5,14 +5,17 @@ import { AlmacenSubAreaId, NOMBRES_SUBAREAS } from '../../core/auth/roles.model'
 import {
   EstadoRequerimiento,
   EstadoStock,
+  EstadoStockNivel,
   ItemInventario,
   MovimientoAlmacen,
   RequerimientoProgramacion,
+  TipoProductoId,
+  TIPOS_PRODUCTO,
   TipoMovimientoAlmacen,
 } from './models/almacen.model';
 import { AlmacenService } from './services/almacen.service';
 
-type TabAlmacen = 'inventario' | 'movimientos' | 'requerimientos' | 'flujo';
+type TabAlmacen = 'inventario' | 'movimientos' | 'kardex' | 'requerimientos' | 'flujo';
 type FiltroEstado = 'todos' | EstadoStock;
 
 @Component({
@@ -43,6 +46,17 @@ export class AlmacenDetalle {
   protected readonly tabActiva = signal<TabAlmacen>('inventario');
   protected readonly busqueda = signal('');
   protected readonly filtroEstado = signal<FiltroEstado>('todos');
+  protected readonly filtroVencimiento = signal<'todos' | 'por-vencer' | 'vencido'>('todos');
+  protected readonly verInactivos = signal(false);
+  protected readonly tiposProducto = TIPOS_PRODUCTO;
+  protected readonly filtroTipoProducto = signal<TipoProductoId | 'todos'>('todos');
+  protected readonly expandidoId = signal<string | null>(null);
+  protected readonly itemSeleccionadoId = signal<string | null>(null);
+  protected readonly kardexDesde = signal('');
+  protected readonly kardexHasta = signal('');
+  protected readonly filtroKardexItemId = signal('');
+  protected readonly filtroKardexLote = signal('');
+  protected readonly filtroKardexTipo = signal('todos');
   protected readonly aviso = signal<{ tipo: 'ok' | 'error'; mensaje: string } | null>(null);
 
   // Modales
@@ -60,6 +74,10 @@ export class AlmacenDetalle {
   protected readonly formItemVencimiento = signal('2027-12-31');
   protected readonly formItemStock = signal(0);
   protected readonly formItemStockMinimo = signal(20);
+  protected readonly formItemStockCritico = signal(10);
+  protected readonly formItemDiasAlerta = signal(60);
+  protected readonly formItemNoVence = signal(false);
+  protected readonly formItemTipo = signal<TipoProductoId>('medicamento');
   protected readonly formItemConsumoMensual = signal(15);
   protected readonly formItemPrecio = signal(10);
   protected readonly formItemUbicacion = signal('');
@@ -70,6 +88,13 @@ export class AlmacenDetalle {
   protected readonly formMovItemId = signal('');
   protected readonly formMovTipo = signal<TipoMovimientoAlmacen>('ingreso-pecosa');
   protected readonly formMovCantidad = signal(10);
+  protected readonly formMovLoteId = signal('');
+  protected readonly formMovNuevoLote = signal(false);
+  protected readonly formMovNuevoLoteCodigo = signal('');
+  protected readonly formMovNuevoLoteVencimiento = signal('');
+  protected readonly formMovAsunto = signal('');
+  protected readonly formMovConfirmadoPor = signal('');
+  protected readonly formMovConfirmacion = signal(false);
   protected readonly formMovOrigen = signal('');
   protected readonly formMovDestino = signal('');
   protected readonly formMovRef = signal('');
@@ -102,7 +127,7 @@ export class AlmacenDetalle {
   );
 
   protected readonly itemsSubArea = computed(() =>
-    this.almacenService.obtenerItemsPorSubArea(this.subAreaId()),
+    this.almacenService.obtenerItemsPorSubArea(this.subAreaId(), this.verInactivos()),
   );
 
   protected readonly movimientosSubArea = computed(() =>
@@ -117,6 +142,9 @@ export class AlmacenDetalle {
     return this.itemsSubArea().filter((item) => {
       const estado = this.almacenService.evaluarEstadoStock(item);
       if (filtro !== 'todos' && estado !== filtro) return false;
+      const alertas = this.almacenService.evaluarAlertasItem(item);
+      if (this.filtroVencimiento() !== 'todos' && alertas.estadoVencimiento !== this.filtroVencimiento()) return false;
+      if (this.filtroTipoProducto() !== 'todos' && item.tipoProducto !== this.filtroTipoProducto()) return false;
       if (!term) return true;
       return (
         item.nombre.toLowerCase().includes(term) ||
@@ -126,6 +154,21 @@ export class AlmacenDetalle {
         item.fuente.toLowerCase().includes(term)
       );
     });
+  });
+
+  protected readonly movimientosKardex = computed(() => {
+    const itemId = this.filtroKardexItemId();
+    const lote = this.filtroKardexLote().trim().toLowerCase();
+    const tipo = this.filtroKardexTipo();
+    const desde = this.kardexDesde();
+    const hasta = this.kardexHasta();
+    return this.movimientosSubArea().filter((m) => (!itemId || m.itemId === itemId) && (!lote || m.loteCodigo.toLowerCase().includes(lote)) && (tipo === 'todos' || m.tipo === tipo) && (!desde || m.fechaHora.slice(0, 10) >= desde) && (!hasta || m.fechaHora.slice(0, 10) <= hasta));
+  });
+
+  protected readonly saldoKardex = computed(() => {
+    const movs = this.movimientosKardex();
+    const inicial = movs.reduce((sum, m) => sum + (m.direccion === 'salida' ? m.cantidad : -m.cantidad), 0);
+    return { inicial, entradas: movs.filter((m) => m.direccion === 'ingreso').reduce((s, m) => s + m.cantidad, 0), salidas: movs.filter((m) => m.direccion === 'salida').reduce((s, m) => s + m.cantidad, 0) };
   });
 
   protected readonly movimientosFiltrados = computed(() => {
@@ -184,6 +227,39 @@ export class AlmacenDetalle {
       this.aviso.set(null);
       this.cerrarTodosLosModales();
     });
+    if (typeof window !== 'undefined') {
+      window.addEventListener('keydown', (event) => {
+        if (event.key === 'F2') { event.preventDefault(); this.abrirModalNuevoItem(); }
+        else if (event.key === 'F3') { event.preventDefault(); const item = this.itemSeleccionadoLista(); if (item) this.abrirModalEditarItem(item); }
+        else if (event.key === 'F4') { event.preventDefault(); const item = this.itemSeleccionadoLista(); if (item) this.consultarItem(item); }
+        else if (event.key === 'F5') { event.preventDefault(); const item = this.itemSeleccionadoLista(); if (item) this.cambiarActivo(item); }
+        else if (event.key === 'Escape') { this.cerrarTodosLosModales(); }
+      });
+    }
+  }
+
+  protected itemSeleccionadoLista(): ItemInventario | null {
+    return this.itemsSubArea().find((item) => item.id === this.itemSeleccionadoId()) ?? null;
+  }
+
+  protected consultarItem(item: ItemInventario): void {
+    this.expandidoId.set(item.id);
+    this.mostrarAviso('ok', `${item.codigo} · ${item.nombre} · ${item.stock} unidades · ${item.lotes.length} lote(s).`);
+  }
+
+  protected cambiarActivo(item: ItemInventario): void {
+    if (!this.puedeEditar()) return;
+    const activo = !item.activo;
+    const asunto = window.prompt(`Motivo para ${activo ? 'activar' : 'inactivar'} ${item.nombre}:`);
+    if (!asunto?.trim()) return;
+    const confirmadoPor = window.prompt('Persona que confirma:');
+    if (!confirmadoPor?.trim()) return;
+    const res = this.almacenService.cambiarEstadoActivo(this.subAreaId(), item.id, activo, { asunto, confirmadoPor });
+    this.mostrarAviso(res.ok ? 'ok' : 'error', res.mensaje);
+  }
+
+  protected salirInventario(): void {
+    this.tabActiva.set('flujo');
   }
 
   protected cambiarTab(tab: TabAlmacen): void {
@@ -245,6 +321,10 @@ export class AlmacenDetalle {
     this.formItemVencimiento.set('2027-12-31');
     this.formItemStock.set(0);
     this.formItemStockMinimo.set(20);
+    this.formItemStockCritico.set(10);
+    this.formItemDiasAlerta.set(60);
+    this.formItemNoVence.set(false);
+    this.formItemTipo.set('medicamento');
     this.formItemConsumoMensual.set(15);
     this.formItemPrecio.set(0);
     this.formItemUbicacion.set('');
@@ -269,6 +349,10 @@ export class AlmacenDetalle {
     this.formItemVencimiento.set(item.vencimiento);
     this.formItemStock.set(item.stock);
     this.formItemStockMinimo.set(item.stockMinimo);
+    this.formItemStockCritico.set(item.stockCritico);
+    this.formItemDiasAlerta.set(item.diasAlertaVencimiento);
+    this.formItemNoVence.set(item.noVence);
+    this.formItemTipo.set(item.tipoProducto);
     this.formItemConsumoMensual.set(item.consumoMensual);
     this.formItemPrecio.set(item.precioUnitario);
     this.formItemUbicacion.set(item.ubicacion);
@@ -283,21 +367,26 @@ export class AlmacenDetalle {
     const payload = {
       codigo: this.formItemCodigo(),
       nombre: this.formItemNombre(),
+      tipoProducto: this.formItemTipo(),
       presentacion: this.formItemPresentacion(),
       lote: this.formItemLote(),
       vencimiento: this.formItemVencimiento(),
       stock: Number(this.formItemStock()),
       stockMinimo: Number(this.formItemStockMinimo()),
+      stockCritico: Number(this.formItemStockCritico()),
+      diasAlertaVencimiento: Number(this.formItemDiasAlerta()),
+      noVence: this.formItemNoVence(),
       consumoMensual: Number(this.formItemConsumoMensual()),
       precioUnitario: Number(this.formItemPrecio()),
       ubicacion: this.formItemUbicacion(),
       fuente: this.formItemFuente(),
       observacion: this.formItemObservacion().trim() || undefined,
+      activo: true,
     };
 
     const res = editId
-      ? this.almacenService.editarItem(subId, editId, payload)
-      : this.almacenService.agregarItem(subId, payload);
+      ? this.almacenService.editarItem(subId, editId, payload, { asunto: this.formMovAsunto(), confirmadoPor: this.formMovConfirmadoPor() })
+      : this.almacenService.agregarItem(subId, payload, { asunto: this.formMovAsunto(), confirmadoPor: this.formMovConfirmadoPor() });
 
     this.mostrarAviso(res.ok ? 'ok' : 'error', res.mensaje);
     if (res.ok) {
@@ -324,6 +413,11 @@ export class AlmacenDetalle {
     this.formMovDestino.set(this.config().destinosSugeridos[0] ?? '');
     this.formMovRef.set('');
     this.formMovObs.set('');
+    this.formMovLoteId.set(item ? this.almacenService.obtenerLoteSugeridoFefo(item)?.id ?? '' : '');
+    this.formMovNuevoLote.set(false);
+    this.formMovAsunto.set('');
+    this.formMovConfirmadoPor.set('');
+    this.formMovConfirmacion.set(false);
     this.modalMovimientoAbierto.set(true);
   }
 
@@ -333,10 +427,16 @@ export class AlmacenDetalle {
       itemId: this.formMovItemId(),
       tipo: this.formMovTipo(),
       cantidad: Number(this.formMovCantidad()),
+      loteId: this.formMovLoteId(),
+      crearNuevoLote: this.formMovNuevoLote(),
+      nuevoLoteCodigo: this.formMovNuevoLoteCodigo(),
+      nuevoLoteVencimiento: this.formMovNuevoLoteVencimiento(),
       origen: this.formMovOrigen(),
       destino: this.formMovDestino(),
       documentoReferencia: this.formMovRef(),
       observaciones: this.formMovObs(),
+      asunto: this.formMovAsunto(),
+      confirmadoPor: this.formMovConfirmadoPor(),
     });
 
     this.mostrarAviso(res.ok ? 'ok' : 'error', res.mensaje);
@@ -346,6 +446,17 @@ export class AlmacenDetalle {
         this.documentoGenerado.set(res.data);
       }
     }
+  }
+
+  protected seleccionarItemMovimiento(id: string): void {
+    this.formMovItemId.set(id);
+    const item = this.itemsSubArea().find((i) => i.id === id);
+    this.formMovLoteId.set(item ? this.almacenService.obtenerLoteSugeridoFefo(item)?.id ?? '' : '');
+  }
+
+  protected exportarKardex(): void {
+    const item = this.itemsSubArea().find((i) => i.id === this.filtroKardexItemId());
+    if (item) this.almacenService.exportarKardexCsv({ item, fechaDesde: this.kardexDesde(), fechaHasta: this.kardexHasta(), resumen: this.almacenService.calcularKardex({ subAreaId: item.subAreaId, itemId: item.id, fechaDesde: this.kardexDesde(), fechaHasta: this.kardexHasta(), loteCodigo: this.filtroKardexLote() || 'todos' }) });
   }
 
   // ---- Gestión de Requerimientos (Programación) ----

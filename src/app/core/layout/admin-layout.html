@@ -47,18 +47,16 @@
       </button>
     </div>
 
-    <!-- Navegación: Solo un módulo llamado Farmacia con desplegable al hacer hover -->
+    <!-- Navegación directa por áreas: clic, sin depender del hover -->
     <nav class="flex-1 p-3">
       <div
         class="relative rounded-2xl border border-slate-200/90 bg-white transition-all"
         [class.border-guinda-300]="hoverFarmacia()"
         [class.bg-guinda-50/40]="hoverFarmacia()"
-        (mouseenter)="abrirDesplegableFarmacia()"
-        (mouseleave)="cerrarDesplegableFarmacia()"
       >
         <button
           type="button"
-          (click)="irAFarmacia()"
+          (click)="alternarMenuFarmacia()"
           [title]="sidebarColapsado() ? 'Farmacia' : ''"
           class="flex w-full items-center justify-between gap-3 rounded-2xl px-3 py-3 text-sm font-semibold text-guinda-800 transition"
           [class.justify-center]="sidebarColapsado()"
@@ -91,7 +89,7 @@
         </button>
 
         <!-- Desplegable dentro del mismo módulo (sidebar expandido) -->
-        @if (!sidebarColapsado() && hoverFarmacia()) {
+        @if (!sidebarColapsado() && menuFarmaciaAbierto()) {
           <div class="space-y-1 border-t border-guinda-100 px-2.5 py-2.5">
             @for (area of areas; track area.id) {
               <button
@@ -117,7 +115,7 @@
         }
 
         <!-- Desplegable flotante cuando el sidebar está colapsado -->
-        @if (sidebarColapsado() && hoverFarmacia()) {
+        @if (sidebarColapsado() && menuFarmaciaAbierto()) {
           <div
             class="absolute top-0 left-full z-50 ml-2 w-56 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl"
           >
