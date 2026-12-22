@@ -27,6 +27,17 @@
               Modo solo lectura
             </span>
           }
+
+          @if (alertasSubArea().length > 0) {
+            <button
+              type="button"
+              (click)="alternarPanelAlertas()"
+              class="inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+            >
+              <span class="h-2 w-2 rounded-full bg-rose-500"></span>
+              {{ alertasSubArea().length }} alerta(s) activa(s)
+            </button>
+          }
         </div>
 
         <h1 class="text-2xl font-bold tracking-tight text-slate-900">
@@ -37,16 +48,13 @@
         </p>
       </div>
 
-      <!-- Acciones principales -->
+      <!-- Acciones globales -->
       <div class="flex flex-wrap items-center gap-2">
         <button
           type="button"
           (click)="exportarInventarioCsv()"
           class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:border-guinda-300 hover:bg-guinda-50 hover:text-guinda-700"
         >
-          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
-          </svg>
           Exportar stock
         </button>
 
@@ -55,9 +63,6 @@
           (click)="exportarMovimientosCsv()"
           class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:border-guinda-300 hover:bg-guinda-50 hover:text-guinda-700"
         >
-          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
-          </svg>
           @if (subAreaId() === 'laboratorio') {
             Exportar ICI Lab
           } @else {
@@ -80,7 +85,6 @@
             type="button"
             (click)="abrirModalRequerimiento()"
             [disabled]="!puedeEditar()"
-            [title]="puedeEditar() ? 'Crear requerimiento de compra' : 'Bloqueado: tu rol solo tiene consulta en Programación'"
             class="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold transition"
             [class.bg-guinda-700]="puedeEditar()"
             [class.text-white]="puedeEditar()"
@@ -96,24 +100,6 @@
             type="button"
             (click)="abrirModalNuevoItem()"
             [disabled]="!puedeEditar()"
-            [title]="puedeEditar() ? 'Agregar producto al sub-almacén' : 'Bloqueado: solo consulta'"
-            class="inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition"
-            [class.border-guinda-300]="puedeEditar()"
-            [class.bg-white]="puedeEditar()"
-            [class.text-guinda-700]="puedeEditar()"
-            [class.hover:bg-guinda-50]="puedeEditar()"
-            [class.cursor-not-allowed]="!puedeEditar()"
-            [class.border-slate-200]="!puedeEditar()"
-            [class.bg-slate-100]="!puedeEditar()"
-            [class.text-slate-400]="!puedeEditar()"
-          >
-            + Nuevo producto
-          </button>
-          <button
-            type="button"
-            (click)="abrirModalMovimiento()"
-            [disabled]="!puedeEditar()"
-            [title]="puedeEditar() ? 'Registrar ingreso o salida' : 'Bloqueado: tu rol no puede modificar esta área'"
             class="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold transition"
             [class.bg-guinda-700]="puedeEditar()"
             [class.text-white]="puedeEditar()"
@@ -122,28 +108,21 @@
             [class.bg-slate-200]="!puedeEditar()"
             [class.text-slate-500]="!puedeEditar()"
           >
-            Registrar ingreso / salida
+            + Nuevo producto
           </button>
         }
       </div>
     </div>
 
-    <!-- Banner de solo lectura cuando el rol no pertenece a esta sub-área -->
+    <!-- Banner solo lectura -->
     @if (!puedeEditar()) {
       <div
         class="mt-4 flex flex-col gap-3 rounded-xl border border-amber-200 bg-amber-50/90 px-4 py-3 text-xs text-amber-900 sm:flex-row sm:items-center sm:justify-between"
       >
-        <div class="flex items-start gap-2.5">
-          <svg class="mt-0.5 h-4 w-4 shrink-0 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9 3.75h.008v.008H12v-.008Z" />
-          </svg>
-          <p class="leading-relaxed">
-            Estás navegando como <strong>{{ rolActivo().nombre }}</strong>. Puedes visualizar todo el inventario,
-            historial y documentos de <strong>{{ config().titulo }}</strong>, pero las acciones de creación y
-            modificación están bloqueadas para tu rol.
-          </p>
-        </div>
-
+        <p class="leading-relaxed">
+          Estás navegando como <strong>{{ rolActivo().nombre }}</strong>. Puedes visualizar productos, lotes,
+          alertas, Kardex y documentos de <strong>{{ config().titulo }}</strong>, pero las modificaciones están bloqueadas.
+        </p>
         @if (rolSugerido(); as rolArea) {
           <button
             type="button"
@@ -160,15 +139,12 @@
       <div
         class="mt-3 flex items-center gap-2 rounded-xl border border-sky-200 bg-sky-50 px-4 py-2.5 text-xs font-medium text-sky-800"
       >
-        <svg class="h-4 w-4 shrink-0 text-sky-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="m11.25 11.25.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" />
-        </svg>
         <span>{{ nota }}</span>
       </div>
     }
   </section>
 
-  <!-- Notificación de feedback / validación RBAC -->
+  <!-- Notificación de feedback -->
   @if (aviso(); as alerta) {
     <div
       class="flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm font-medium"
@@ -180,14 +156,78 @@
       [class.text-rose-800]="alerta.tipo === 'error'"
     >
       <span>{{ alerta.mensaje }}</span>
-      <button
-        type="button"
-        (click)="cerrarAviso()"
-        class="rounded-md px-2 py-0.5 text-xs font-bold opacity-75 hover:opacity-100"
-      >
+      <button type="button" (click)="cerrarAviso()" class="rounded-md px-2 py-0.5 text-xs font-bold opacity-75 hover:opacity-100">
         Cerrar
       </button>
     </div>
+  }
+
+  <!-- Centro de Alertas (Stock bajo / crítico y Lotes vencidos / por vencer) -->
+  @if (alertasSubArea().length > 0 && panelAlertasAbierto()) {
+    <section class="rounded-2xl border border-rose-200/80 bg-white p-4 shadow-xs">
+      <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-2">
+          <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-rose-100 text-rose-700">
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" />
+            </svg>
+          </span>
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">
+              Centro de Alertas de Stock y Vencimiento por Lote ({{ alertasSubArea().length }})
+            </h2>
+            <p class="text-[11px] text-slate-500">
+              Haz clic en cualquier alerta para seleccionar el producto y revisar su lote.
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          (click)="alternarPanelAlertas()"
+          class="rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-500 hover:bg-slate-100 hover:text-slate-700"
+        >
+          Ocultar
+        </button>
+      </div>
+
+      <div class="mt-3 grid grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-3">
+        @for (al of alertasSubArea(); track al.id) {
+          <button
+            type="button"
+            (click)="enfocarDesdeAlerta(al)"
+            class="flex flex-col items-start gap-1 rounded-xl border p-3 text-left transition hover:shadow-xs"
+            [class.border-rose-200]="al.severidad === 'critica'"
+            [class.bg-rose-50/70]="al.severidad === 'critica'"
+            [class.border-amber-200]="al.severidad === 'alta'"
+            [class.bg-amber-50/70]="al.severidad === 'alta'"
+            [class.border-yellow-200]="al.severidad === 'media'"
+            [class.bg-yellow-50/70]="al.severidad === 'media'"
+          >
+            <div class="flex w-full items-center justify-between gap-2">
+              <span
+                class="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase"
+                [class.bg-rose-600]="al.severidad === 'critica'"
+                [class.text-white]="al.severidad === 'critica'"
+                [class.bg-amber-500]="al.severidad === 'alta'"
+                [class.text-white]="al.severidad === 'alta'"
+                [class.bg-yellow-400]="al.severidad === 'media'"
+                [class.text-yellow-950]="al.severidad === 'media'"
+              >
+                @switch (al.tipo) {
+                  @case ('vencido') { Vencido }
+                  @case ('por-vencer') { Por vencer }
+                  @case ('stock-critico') { Stock crítico }
+                  @case ('stock-bajo') { Stock bajo }
+                }
+              </span>
+              <span class="text-[11px] font-semibold text-slate-600">{{ al.itemCodigo }}</span>
+            </div>
+            <p class="line-clamp-1 text-xs font-bold text-slate-900">{{ al.itemNombre }}</p>
+            <p class="text-[11px] text-slate-700">{{ al.mensaje }}</p>
+          </button>
+        }
+      </div>
+    </section>
   }
 
   <!-- KPIs -->
@@ -201,10 +241,7 @@
         <p class="text-xs font-medium text-slate-500">Monto comprometido</p>
         <p class="mt-1 text-xl font-bold text-guinda-700">S/ {{ formatearMoneda(montoComprometido()) }}</p>
         <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
-          <div
-            class="h-full rounded-full bg-guinda-700 transition-all"
-            [style.width.%]="porcentajePresupuestoUsado()"
-          ></div>
+          <div class="h-full rounded-full bg-guinda-700 transition-all" [style.width.%]="porcentajePresupuestoUsado()"></div>
         </div>
       </div>
       <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
@@ -212,26 +249,28 @@
         <p class="mt-1 text-xl font-bold text-emerald-700">S/ {{ formatearMoneda(presupuestoDisponible()) }}</p>
       </div>
       <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-        <p class="text-xs font-medium text-slate-500">Ítems en alerta (Med. + Mat.)</p>
-        <p class="mt-1 text-xl font-bold text-amber-700">{{ totalEnAlerta() }}</p>
+        <p class="text-xs font-medium text-slate-500">Alertas activas (Med. + Mat.)</p>
+        <p class="mt-1 text-xl font-bold text-rose-700">{{ alertasSubArea().length }}</p>
       </div>
     </section>
   } @else {
     <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
       <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-        <p class="text-xs font-medium text-slate-500">Productos registrados</p>
-        <p class="mt-1 text-2xl font-bold text-slate-900">{{ itemsSubArea().length }}</p>
+        <p class="text-xs font-medium text-slate-500">Productos activos / inactivos</p>
+        <p class="mt-1 text-2xl font-bold text-slate-900">
+          {{ totalActivos() }} <span class="text-sm font-medium text-slate-400">/ {{ totalInactivos() }}</span>
+        </p>
       </div>
       <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-        <p class="text-xs font-medium text-slate-500">Unidades en stock</p>
+        <p class="text-xs font-medium text-slate-500">Unidades en stock activo</p>
         <p class="mt-1 text-2xl font-bold text-guinda-700">{{ stockTotalUnidades() }}</p>
       </div>
       <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-        <p class="text-xs font-medium text-slate-500">En alerta / por vencer</p>
-        <p class="mt-1 text-2xl font-bold text-amber-700">{{ totalEnAlerta() }}</p>
+        <p class="text-xs font-medium text-slate-500">Alertas (stock / vencimiento)</p>
+        <p class="mt-1 text-2xl font-bold text-rose-700">{{ alertasSubArea().length }}</p>
       </div>
       <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-        <p class="text-xs font-medium text-slate-500">Documentos emitidos</p>
+        <p class="text-xs font-medium text-slate-500">Documentos y actas</p>
         <p class="mt-1 text-2xl font-bold text-slate-900">{{ movimientosSubArea().length }}</p>
       </div>
     </section>
@@ -264,8 +303,19 @@
       @if (subAreaId() === 'programacion') {
         Stock Med. y Mat. (Consulta)
       } @else {
-        Inventario y Stock
+        Inventario y Lotes
       }
+    </button>
+    <button
+      type="button"
+      (click)="cambiarTab('kardex')"
+      class="rounded-xl px-4 py-2 text-sm font-semibold transition"
+      [class.bg-guinda-700]="tabActiva() === 'kardex'"
+      [class.text-white]="tabActiva() === 'kardex'"
+      [class.text-slate-600]="tabActiva() !== 'kardex'"
+      [class.hover:bg-guinda-50]="tabActiva() !== 'kardex'"
+    >
+      Kardex
     </button>
     <button
       type="button"
@@ -276,7 +326,7 @@
       [class.text-slate-600]="tabActiva() !== 'movimientos'"
       [class.hover:bg-guinda-50]="tabActiva() !== 'movimientos'"
     >
-      Ingresos, Salidas y Documentos
+      Documentos y Actas
     </button>
     <button
       type="button"
@@ -305,7 +355,7 @@
               <th class="px-4 py-3 text-right">Cant. sugerida</th>
               <th class="px-4 py-3 text-right">Monto est.</th>
               <th class="px-4 py-3">Estado</th>
-              <th class="px-4 py-3 text-right">Acciones</th>
+              <th class="px-4 py-3 text-right">Documento</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-100">
@@ -377,24 +427,50 @@
     </section>
   }
 
-  <!-- TAB: INVENTARIO -->
+  <!-- TAB: INVENTARIO Y LOTES (con selección de fila + panel lateral único de acciones) -->
   @if (tabActiva() === 'inventario') {
     <section class="space-y-4">
-      <div class="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:flex-row sm:items-center sm:justify-between">
-        <div class="relative flex-1 max-w-md">
-          <svg class="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
-          </svg>
-          <input
-            type="text"
-            [ngModel]="busqueda()"
-            (ngModelChange)="busqueda.set($event)"
-            placeholder="Buscar por código, producto, lote o ubicación..."
-            class="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pr-3 pl-9 text-sm focus:border-guinda-500 focus:bg-white focus:outline-none"
-          />
+      <!-- Barra de búsqueda y filtros -->
+      <div class="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div class="relative flex-1 max-w-md">
+            <svg class="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+            </svg>
+            <input
+              type="text"
+              [ngModel]="busqueda()"
+              (ngModelChange)="busqueda.set($event)"
+              placeholder="Buscar por código, producto, número de lote o ubicación..."
+              class="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pr-3 pl-9 text-sm focus:border-guinda-500 focus:bg-white focus:outline-none"
+            />
+          </div>
+
+          <!-- Toggle Activos / Inactivos / Todos -->
+          <div class="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1">
+            @for (fa of filtrosActivo; track fa.id) {
+              <button
+                type="button"
+                (click)="setFiltroActivo(fa.id)"
+                class="rounded-lg px-3 py-1.5 text-xs font-semibold transition"
+                [class.bg-white]="filtroActivo() === fa.id"
+                [class.text-guinda-800]="filtroActivo() === fa.id"
+                [class.shadow-xs]="filtroActivo() === fa.id"
+                [class.text-slate-500]="filtroActivo() !== fa.id"
+                [class.hover:text-slate-800]="filtroActivo() !== fa.id"
+              >
+                {{ fa.label }}
+                @if (fa.id === 'activos') {
+                  ({{ totalActivos() }})
+                } @else if (fa.id === 'inactivos') {
+                  ({{ totalInactivos() }})
+                }
+              </button>
+            }
+          </div>
         </div>
 
-        <div class="flex flex-wrap gap-1.5">
+        <div class="flex flex-wrap items-center gap-1.5">
           @for (f of filtrosEstado; track f.id) {
             <button
               type="button"
@@ -409,111 +485,522 @@
               {{ f.label }}
             </button>
           }
+          <span class="ml-auto hidden text-[11px] font-medium text-slate-400 lg:inline">
+            Haz clic en una fila para ver acciones y lotes al costado →
+          </span>
         </div>
       </div>
 
+      <!-- Grid: Tabla limpia (izq) + Panel lateral de acciones y lotes (der) -->
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_330px] items-start">
+        <!-- Tabla SIN botones repetidos por fila -->
+        <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-[660px] text-left text-sm">
+              <thead class="border-b border-slate-200 bg-slate-50 text-xs font-semibold tracking-wide text-slate-500 uppercase">
+                <tr>
+                  <th class="px-4 py-3">Código</th>
+                  <th class="px-4 py-3">Producto</th>
+                  <th class="px-4 py-3">Lote FEFO / Venc.</th>
+                  <th class="px-4 py-3 text-right">Stock</th>
+                  <th class="px-4 py-3">Estado</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                @for (item of itemsFiltrados(); track item.id) {
+                  @let estado = estadoStock(item);
+                  @let seleccionado = itemSeleccionadoId() === item.id;
+                  <tr
+                    (click)="seleccionarProducto(item)"
+                    class="cursor-pointer transition select-none"
+                    [class.bg-guinda-50]="seleccionado"
+                    [class.ring-1]="seleccionado"
+                    [class.ring-inset]="seleccionado"
+                    [class.ring-guinda-300]="seleccionado"
+                    [class.hover:bg-slate-50]="!seleccionado"
+                    [class.opacity-70]="!item.activo"
+                  >
+                    <td class="px-4 py-3 border-l-4"
+                      [class.border-guinda-700]="seleccionado"
+                      [class.border-transparent]="!seleccionado"
+                    >
+                      <p class="font-bold text-guinda-700">{{ item.codigo }}</p>
+                      <span class="text-[11px] font-medium text-slate-400">
+                        {{ item.lotes.length }} lote(s)
+                      </span>
+                    </td>
+                    <td class="px-4 py-3">
+                      <div class="flex items-center gap-2">
+                        <p class="font-semibold text-slate-900">{{ item.nombre }}</p>
+                        @if (!item.activo) {
+                          <span class="rounded bg-slate-200 px-1.5 py-0.5 text-[10px] font-bold text-slate-600 uppercase">
+                            Inactivo
+                          </span>
+                        }
+                      </div>
+                      <p class="text-xs text-slate-500">
+                        {{ item.presentacion }} · {{ item.ubicacion }}
+                        @if (subAreaId() === 'programacion') {
+                          · <strong>{{ nombresSubAreas[item.subAreaId] }}</strong>
+                        }
+                      </p>
+                    </td>
+                    <td class="px-4 py-3">
+                      @if (item.lotes.length > 0 && item.vencimiento) {
+                        <p class="text-xs font-bold text-slate-800">{{ item.lote }}</p>
+                        <p
+                          class="text-[11px] font-medium"
+                          [class.text-rose-700]="diasParaVencer(item.vencimiento) <= 30"
+                          [class.text-amber-700]="diasParaVencer(item.vencimiento) > 30 && diasParaVencer(item.vencimiento) <= 90"
+                          [class.text-slate-500]="diasParaVencer(item.vencimiento) > 90"
+                        >
+                          {{ item.vencimiento }} · {{ textoVencimientoLote(item.vencimiento) }}
+                        </p>
+                      } @else {
+                        <span class="text-xs text-slate-400">Sin lotes con stock</span>
+                      }
+                    </td>
+                    <td class="px-4 py-3 text-right">
+                      <p class="text-sm font-bold text-slate-900">{{ item.stock }}</p>
+                      <p class="text-[11px] text-slate-400">mín. {{ item.stockMinimo }}</p>
+                    </td>
+                    <td class="px-4 py-3">
+                      <span
+                        class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+                        [class.bg-emerald-50]="estado === 'disponible'"
+                        [class.text-emerald-700]="estado === 'disponible'"
+                        [class.bg-yellow-50]="estado === 'bajo'"
+                        [class.text-yellow-800]="estado === 'bajo'"
+                        [class.bg-amber-50]="estado === 'por-vencer' || estado === 'critico'"
+                        [class.text-amber-800]="estado === 'por-vencer' || estado === 'critico'"
+                        [class.bg-rose-100]="estado === 'vencido'"
+                        [class.text-rose-800]="estado === 'vencido'"
+                        [class.bg-slate-200]="estado === 'inactivo'"
+                        [class.text-slate-700]="estado === 'inactivo'"
+                      >
+                        {{ etiquetaEstado(estado) }}
+                      </span>
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="5" class="px-4 py-10 text-center text-sm text-slate-500">
+                      No se encontraron productos con el filtro actual.
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- PANEL LATERAL ÚNICO: Acciones + Lotes del producto seleccionado -->
+        <aside class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs lg:sticky lg:top-20">
+          @if (!itemSeleccionado()) {
+            <div class="flex flex-col items-center justify-center py-10 text-center">
+              <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+                <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.042 21.672 13.684 16.6m0 0-2.51 2.225.569-9.47 5.227 7.917-3.286-.672ZM12 2.25V4.5m5.834.166-1.591 1.591M20.25 10.5H18M7.757 14.743l-1.59 1.59M6 10.5H3.75m4.007-4.243-1.59-1.59" />
+                </svg>
+              </div>
+              <h3 class="mt-3 text-sm font-bold text-slate-800">Ningún producto seleccionado</h3>
+              <p class="mt-1 max-w-[220px] text-xs text-slate-500">
+                Haz clic en una fila de la tabla para habilitar las acciones, revisar sus lotes (FEFO) y abrir su Kardex.
+              </p>
+            </div>
+          } @else if (itemSeleccionado(); as sel) {
+            <div class="space-y-4">
+              <!-- Cabecera del producto seleccionado -->
+              <div class="border-b border-slate-100 pb-3">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-xs font-bold text-guinda-700">{{ sel.codigo }}</span>
+                      <span
+                        class="rounded-full px-2 py-0.5 text-[10px] font-bold uppercase"
+                        [class.bg-emerald-50]="sel.activo"
+                        [class.text-emerald-700]="sel.activo"
+                        [class.bg-slate-200]="!sel.activo"
+                        [class.text-slate-600]="!sel.activo"
+                      >
+                        {{ sel.activo ? 'Activo' : 'Inactivo' }}
+                      </span>
+                    </div>
+                    <h3 class="mt-1 text-sm font-bold leading-snug text-slate-900">{{ sel.nombre }}</h3>
+                    <p class="mt-0.5 text-[11px] text-slate-500">{{ sel.presentacion }} · {{ sel.ubicacion }}</p>
+                  </div>
+                  <button
+                    type="button"
+                    (click)="seleccionarProducto(sel)"
+                    title="Deseleccionar"
+                    class="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                  >
+                    ✕
+                  </button>
+                </div>
+
+                <div class="mt-3 grid grid-cols-2 gap-2 text-center">
+                  <div class="rounded-xl bg-slate-50 p-2">
+                    <p class="text-[10px] font-semibold text-slate-400 uppercase">Stock total</p>
+                    <p class="text-lg font-bold text-guinda-700">{{ sel.stock }}</p>
+                  </div>
+                  <div class="rounded-xl bg-slate-50 p-2">
+                    <p class="text-[10px] font-semibold text-slate-400 uppercase">Mínimo</p>
+                    <p class="text-lg font-bold text-slate-700">{{ sel.stockMinimo }}</p>
+                  </div>
+                </div>
+
+                @if (!sel.activo && sel.motivoInactivo) {
+                  <p class="mt-2 rounded-lg bg-slate-100 px-2.5 py-1.5 text-[11px] text-slate-600">
+                    <strong>Motivo baja:</strong> {{ sel.motivoInactivo }}
+                  </p>
+                }
+              </div>
+
+              <!-- Alertas del producto seleccionado -->
+              @if (alertasItemSeleccionado().length > 0) {
+                <div class="space-y-1.5">
+                  @for (al of alertasItemSeleccionado(); track al.id) {
+                    <div
+                      class="rounded-lg border px-2.5 py-1.5 text-[11px] font-medium"
+                      [class.border-rose-200]="al.severidad === 'critica'"
+                      [class.bg-rose-50]="al.severidad === 'critica'"
+                      [class.text-rose-800]="al.severidad === 'critica'"
+                      [class.border-amber-200]="al.severidad !== 'critica'"
+                      [class.bg-amber-50]="al.severidad !== 'critica'"
+                      [class.text-amber-800]="al.severidad !== 'critica'"
+                    >
+                      {{ al.mensaje }}
+                    </div>
+                  }
+                </div>
+              }
+
+              <!-- BOTONES DE ACCIÓN (una sola vez en el costado) -->
+              <div class="space-y-2">
+                <p class="text-[11px] font-bold tracking-wider text-slate-400 uppercase">
+                  Acciones del producto
+                </p>
+
+                @if (subAreaId() === 'programacion') {
+                  <button
+                    type="button"
+                    (click)="abrirModalRequerimiento(sel)"
+                    [disabled]="!puedeEditar()"
+                    class="w-full rounded-xl px-3.5 py-2 text-xs font-semibold transition"
+                    [class.bg-guinda-700]="puedeEditar()"
+                    [class.text-white]="puedeEditar()"
+                    [class.hover:bg-guinda-800]="puedeEditar()"
+                    [class.cursor-not-allowed]="!puedeEditar()"
+                    [class.bg-slate-200]="!puedeEditar()"
+                    [class.text-slate-500]="!puedeEditar()"
+                  >
+                    Crear requerimiento (3 meses)
+                  </button>
+                } @else {
+                  <button
+                    type="button"
+                    (click)="abrirModalMoverSeleccionado()"
+                    [disabled]="!puedeEditar() || !sel.activo"
+                    class="w-full rounded-xl px-3.5 py-2 text-xs font-semibold transition"
+                    [class.bg-guinda-700]="puedeEditar() && sel.activo"
+                    [class.text-white]="puedeEditar() && sel.activo"
+                    [class.hover:bg-guinda-800]="puedeEditar() && sel.activo"
+                    [class.cursor-not-allowed]="!puedeEditar() || !sel.activo"
+                    [class.bg-slate-200]="!puedeEditar() || !sel.activo"
+                    [class.text-slate-500]="!puedeEditar() || !sel.activo"
+                  >
+                    Mover (Ingreso / Salida)
+                  </button>
+
+                  <div class="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      (click)="abrirModalEditarSeleccionado()"
+                      [disabled]="!puedeEditar()"
+                      class="rounded-xl border px-3 py-2 text-xs font-semibold transition"
+                      [class.border-slate-300]="puedeEditar()"
+                      [class.bg-white]="puedeEditar()"
+                      [class.text-slate-800]="puedeEditar()"
+                      [class.hover:border-guinda-400]="puedeEditar()"
+                      [class.hover:text-guinda-700]="puedeEditar()"
+                      [class.cursor-not-allowed]="!puedeEditar()"
+                      [class.border-slate-200]="!puedeEditar()"
+                      [class.bg-slate-100]="!puedeEditar()"
+                      [class.text-slate-400]="!puedeEditar()"
+                    >
+                      Editar ficha
+                    </button>
+
+                    <button
+                      type="button"
+                      (click)="abrirModalAgregarLote()"
+                      [disabled]="!puedeEditar() || !sel.activo"
+                      class="rounded-xl border px-3 py-2 text-xs font-semibold transition"
+                      [class.border-guinda-200]="puedeEditar() && sel.activo"
+                      [class.bg-guinda-50]="puedeEditar() && sel.activo"
+                      [class.text-guinda-800]="puedeEditar() && sel.activo"
+                      [class.hover:bg-guinda-100]="puedeEditar() && sel.activo"
+                      [class.cursor-not-allowed]="!puedeEditar() || !sel.activo"
+                      [class.border-slate-200]="!puedeEditar() || !sel.activo"
+                      [class.bg-slate-100]="!puedeEditar() || !sel.activo"
+                      [class.text-slate-400]="!puedeEditar() || !sel.activo"
+                    >
+                      + Agregar lote
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    (click)="abrirModalCambioEstado()"
+                    [disabled]="!puedeEditar()"
+                    class="w-full rounded-xl border px-3 py-1.5 text-xs font-semibold transition"
+                    [class.border-rose-200]="puedeEditar() && sel.activo"
+                    [class.bg-rose-50]="puedeEditar() && sel.activo"
+                    [class.text-rose-700]="puedeEditar() && sel.activo"
+                    [class.hover:bg-rose-100]="puedeEditar() && sel.activo"
+                    [class.border-emerald-200]="puedeEditar() && !sel.activo"
+                    [class.bg-emerald-50]="puedeEditar() && !sel.activo"
+                    [class.text-emerald-700]="puedeEditar() && !sel.activo"
+                    [class.hover:bg-emerald-100]="puedeEditar() && !sel.activo"
+                    [class.cursor-not-allowed]="!puedeEditar()"
+                    [class.border-slate-200]="!puedeEditar()"
+                    [class.bg-slate-100]="!puedeEditar()"
+                    [class.text-slate-400]="!puedeEditar()"
+                  >
+                    {{ sel.activo ? 'Desactivar producto' : 'Reactivar producto' }}
+                  </button>
+                }
+
+                <button
+                  type="button"
+                  (click)="verKardexDeSeleccionado()"
+                  class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-guinda-300 hover:bg-guinda-50 hover:text-guinda-700"
+                >
+                  Ver Kardex de este producto
+                </button>
+              </div>
+
+              <!-- Lista de LOTES ordenados FEFO -->
+              <div class="border-t border-slate-100 pt-3 space-y-2">
+                <div class="flex items-center justify-between">
+                  <p class="text-[11px] font-bold tracking-wider text-slate-400 uppercase">
+                    Lotes registrados (FEFO)
+                  </p>
+                  <span class="text-[11px] font-semibold text-slate-500">
+                    {{ lotesItemSeleccionado().length }}
+                  </span>
+                </div>
+
+                @for (lote of lotesItemSeleccionado(); track lote.id) {
+                  @let estLote = estadoLote(lote);
+                  <div
+                    class="rounded-xl border p-2.5 text-xs transition"
+                    [class.border-rose-200]="estLote === 'vencido' || diasParaVencer(lote.fechaVencimiento) <= 30"
+                    [class.bg-rose-50/50]="estLote === 'vencido' || diasParaVencer(lote.fechaVencimiento) <= 30"
+                    [class.border-amber-200]="estLote !== 'vencido' && diasParaVencer(lote.fechaVencimiento) > 30 && diasParaVencer(lote.fechaVencimiento) <= 90"
+                    [class.bg-amber-50/40]="estLote !== 'vencido' && diasParaVencer(lote.fechaVencimiento) > 30 && diasParaVencer(lote.fechaVencimiento) <= 90"
+                    [class.border-slate-200]="estLote !== 'vencido' && diasParaVencer(lote.fechaVencimiento) > 90"
+                    [class.bg-slate-50/60]="estLote !== 'vencido' && diasParaVencer(lote.fechaVencimiento) > 90"
+                  >
+                    <button
+                      type="button"
+                      (click)="alternarDetalleLote(lote.id)"
+                      class="flex w-full items-center justify-between text-left"
+                    >
+                      <div>
+                        <p class="font-bold text-slate-900">{{ lote.numeroLote }}</p>
+                        <p class="text-[11px] text-slate-600">
+                          Vence: {{ lote.fechaVencimiento }} · {{ textoVencimientoLote(lote.fechaVencimiento) }}
+                        </p>
+                      </div>
+                      <div class="text-right">
+                        <p class="font-bold text-slate-900">{{ lote.cantidad }} u.</p>
+                        <span
+                          class="rounded-full px-1.5 py-0.5 text-[10px] font-bold uppercase"
+                          [class.bg-emerald-100]="estLote === 'activo'"
+                          [class.text-emerald-700]="estLote === 'activo'"
+                          [class.bg-amber-100]="estLote === 'cuarentena'"
+                          [class.text-amber-800]="estLote === 'cuarentena'"
+                          [class.bg-rose-100]="estLote === 'vencido'"
+                          [class.text-rose-800]="estLote === 'vencido'"
+                        >
+                          {{ estLote }}
+                        </span>
+                      </div>
+                    </button>
+
+                    @if (loteDetalleId() === lote.id) {
+                      <div class="mt-2 space-y-1 border-t border-slate-200/70 pt-2 text-[11px] text-slate-600">
+                        <p><strong>Ingreso:</strong> {{ lote.fechaIngreso }} ({{ lote.documentoIngreso }})</p>
+                        <p><strong>Proveedor:</strong> {{ lote.proveedor }}</p>
+                        <p><strong>Reg. Sanitario:</strong> {{ lote.registroSanitario }}</p>
+                        <div class="mt-1.5 flex gap-1.5 pt-1">
+                          <button
+                            type="button"
+                            (click)="verKardexDeSeleccionado(lote.numeroLote)"
+                            class="flex-1 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-semibold text-slate-700 hover:border-guinda-300 hover:text-guinda-700"
+                          >
+                            Kardex lote
+                          </button>
+                          @if (puedeEditar() && sel.activo && subAreaId() !== 'programacion') {
+                            <button
+                              type="button"
+                              (click)="abrirModalMoverSeleccionado(lote)"
+                              class="flex-1 rounded-lg bg-guinda-700 px-2 py-1 text-[11px] font-semibold text-white hover:bg-guinda-800"
+                            >
+                              Mover lote
+                            </button>
+                          }
+                        </div>
+                      </div>
+                    }
+                  </div>
+                } @empty {
+                  <p class="rounded-xl border border-dashed border-slate-200 p-3 text-center text-xs text-slate-400">
+                    Sin lotes registrados actualmente.
+                  </p>
+                }
+              </div>
+            </div>
+          }
+        </aside>
+      </div>
+    </section>
+  }
+
+  <!-- TAB: KARDEX FÍSICO-VALORADO -->
+  @if (tabActiva() === 'kardex') {
+    <section class="space-y-4">
+      <div class="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs lg:flex-row lg:items-end lg:justify-between">
+        <div class="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <label class="text-xs font-semibold text-slate-600">Producto</label>
+            <select
+              [ngModel]="kardexItemId()"
+              (ngModelChange)="seleccionarItemKardex($event)"
+              class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none"
+            >
+              @for (item of itemsSubArea(); track item.id) {
+                <option [value]="item.id">
+                  {{ item.codigo }} — {{ item.nombre }} {{ item.activo ? '' : '(Inactivo)' }}
+                </option>
+              }
+            </select>
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-600">Filtrar por lote (opcional)</label>
+            <select
+              [ngModel]="kardexLoteFiltro()"
+              (ngModelChange)="kardexLoteFiltro.set($event)"
+              class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none"
+            >
+              <option value="">Todos los lotes</option>
+              @for (loteCod of kardexLotesDisponibles(); track loteCod) {
+                <option [value]="loteCod">{{ loteCod }}</option>
+              }
+            </select>
+          </div>
+        </div>
+
+        <div class="flex gap-2">
+          <button
+            type="button"
+            (click)="exportarKardexActualCsv()"
+            [disabled]="!kardexItem()"
+            class="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:border-guinda-300 hover:text-guinda-700"
+          >
+            Exportar CSV
+          </button>
+          <button
+            type="button"
+            (click)="imprimirKardexActual()"
+            [disabled]="!kardexItem()"
+            class="rounded-xl bg-guinda-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-guinda-800"
+          >
+            Imprimir Kardex (PDF)
+          </button>
+        </div>
+      </div>
+
+      @if (kardexItem(); as kItem) {
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div class="rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs">
+            <p class="text-slate-500">Producto seleccionado</p>
+            <p class="mt-0.5 font-bold text-slate-900">{{ kItem.codigo }} · {{ kItem.nombre }}</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs">
+            <p class="text-slate-500">Stock actual total</p>
+            <p class="mt-0.5 text-base font-bold text-guinda-700">{{ kItem.stock }} unidades</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs">
+            <p class="text-slate-500">Valorizado aprox. (P.U. S/ {{ formatearMoneda(kItem.precioUnitario) }})</p>
+            <p class="mt-0.5 text-base font-bold text-slate-900">
+              S/ {{ formatearMoneda(kItem.stock * kItem.precioUnitario) }}
+            </p>
+          </div>
+        </div>
+      }
+
       <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
         <div class="overflow-x-auto">
-          <table class="w-full min-w-[820px] text-left text-sm">
-            <thead class="border-b border-slate-200 bg-slate-50 text-xs font-semibold tracking-wide text-slate-500 uppercase">
+          <table class="w-full min-w-[920px] text-left text-xs">
+            <thead class="border-b border-slate-200 bg-slate-50 text-[11px] font-bold tracking-wide text-slate-600 uppercase">
               <tr>
-                <th class="px-4 py-3">Código / Lote</th>
-                <th class="px-4 py-3">Producto</th>
-                @if (subAreaId() === 'programacion') {
-                  <th class="px-4 py-3">Sub-área</th>
-                }
-                <th class="px-4 py-3">Vencimiento</th>
-                <th class="px-4 py-3 text-right">Stock</th>
-                <th class="px-4 py-3 text-right">Mín.</th>
-                <th class="px-4 py-3">Estado</th>
-                <th class="px-4 py-3 text-right">Acciones</th>
+                <th rowspan="2" class="px-3 py-2.5">Fecha / Documento</th>
+                <th rowspan="2" class="px-3 py-2.5">Operación / Detalle</th>
+                <th rowspan="2" class="px-3 py-2.5">Lote / Venc.</th>
+                <th colspan="2" class="border-l border-slate-200 px-3 py-1.5 text-center text-emerald-700">Entradas</th>
+                <th colspan="2" class="border-l border-slate-200 px-3 py-1.5 text-center text-sky-700">Salidas</th>
+                <th colspan="2" class="border-l border-slate-200 px-3 py-1.5 text-center text-guinda-800">Saldo</th>
+              </tr>
+              <tr class="border-t border-slate-200">
+                <th class="border-l border-slate-200 px-2.5 py-1.5 text-right">Cant.</th>
+                <th class="px-2.5 py-1.5 text-right">Total S/</th>
+                <th class="border-l border-slate-200 px-2.5 py-1.5 text-right">Cant.</th>
+                <th class="px-2.5 py-1.5 text-right">Total S/</th>
+                <th class="border-l border-slate-200 px-2.5 py-1.5 text-right">Cant.</th>
+                <th class="px-2.5 py-1.5 text-right">Val. S/</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
-              @for (item of itemsFiltrados(); track item.id) {
-                @let estado = estadoStock(item);
+              @for (fila of kardexFilas(); track fila.movimientoId) {
                 <tr class="hover:bg-slate-50/70">
-                  <td class="px-4 py-3">
-                    <p class="font-semibold text-guinda-700">{{ item.codigo }}</p>
-                    <p class="text-xs text-slate-400">Lote: {{ item.lote }}</p>
+                  <td class="px-3 py-2.5">
+                    <p class="font-bold text-guinda-700">{{ fila.codigoDocumento }}</p>
+                    <p class="text-[11px] text-slate-400">{{ formatearFechaHora(fila.fechaHora) }}</p>
                   </td>
-                  <td class="px-4 py-3">
-                    <p class="font-medium text-slate-900">{{ item.nombre }}</p>
-                    <p class="text-xs text-slate-500">{{ item.presentacion }} · {{ item.ubicacion }}</p>
+                  <td class="px-3 py-2.5">
+                    <p class="font-semibold text-slate-800">{{ fila.tipoEtiqueta }}</p>
+                    <p class="text-[11px] text-slate-500">{{ fila.detalle }} · {{ fila.usuarioNombre }}</p>
                   </td>
-                  @if (subAreaId() === 'programacion') {
-                    <td class="px-4 py-3">
-                      <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
-                        {{ nombresSubAreas[item.subAreaId] }}
-                      </span>
-                    </td>
-                  }
-                  <td class="px-4 py-3 text-xs font-medium text-slate-700">{{ item.vencimiento }}</td>
-                  <td class="px-4 py-3 text-right text-sm font-bold text-slate-900">{{ item.stock }}</td>
-                  <td class="px-4 py-3 text-right text-xs text-slate-500">{{ item.stockMinimo }}</td>
-                  <td class="px-4 py-3">
-                    <span
-                      class="rounded-full px-2.5 py-0.5 text-xs font-semibold"
-                      [class.bg-emerald-50]="estado === 'disponible'"
-                      [class.text-emerald-700]="estado === 'disponible'"
-                      [class.bg-amber-50]="estado === 'bajo' || estado === 'por-vencer'"
-                      [class.text-amber-800]="estado === 'bajo' || estado === 'por-vencer'"
-                      [class.bg-rose-50]="estado === 'critico'"
-                      [class.text-rose-700]="estado === 'critico'"
-                    >
-                      {{ etiquetaEstado(estado) }}
-                    </span>
+                  <td class="px-3 py-2.5">
+                    <p class="font-semibold text-slate-800">{{ fila.numeroLote }}</p>
+                    <p class="text-[11px] text-slate-400">{{ fila.fechaVencimiento }}</p>
                   </td>
-                  <td class="px-4 py-3">
-                    <div class="flex items-center justify-end gap-1.5">
-                      @if (subAreaId() === 'programacion') {
-                        <button
-                          type="button"
-                          (click)="abrirModalRequerimiento(item)"
-                          [disabled]="!puedeEditar()"
-                          class="rounded-lg border px-2.5 py-1 text-xs font-semibold transition"
-                          [class.border-guinda-200]="puedeEditar()"
-                          [class.bg-guinda-50]="puedeEditar()"
-                          [class.text-guinda-700]="puedeEditar()"
-                          [class.hover:bg-guinda-100]="puedeEditar()"
-                          [class.cursor-not-allowed]="!puedeEditar()"
-                          [class.border-slate-200]="!puedeEditar()"
-                          [class.bg-slate-100]="!puedeEditar()"
-                          [class.text-slate-400]="!puedeEditar()"
-                        >
-                          Programar
-                        </button>
-                      } @else if (puedeEditar()) {
-                        <button
-                          type="button"
-                          (click)="abrirModalEditarItem(item)"
-                          class="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:border-guinda-300 hover:text-guinda-700"
-                        >
-                          Editar
-                        </button>
-                        <button
-                          type="button"
-                          (click)="abrirModalMovimiento(item)"
-                          class="rounded-lg border border-guinda-200 bg-guinda-50 px-2.5 py-1 text-xs font-semibold text-guinda-700 hover:bg-guinda-100"
-                        >
-                          Mover
-                        </button>
-                      } @else {
-                        <span class="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-500">
-                          <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z" />
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
-                          </svg>
-                          Solo lectura
-                        </span>
-                      }
-                    </div>
+                  <td class="border-l border-slate-100 px-2.5 py-2.5 text-right font-semibold text-emerald-700">
+                    {{ fila.entradaCantidad > 0 ? fila.entradaCantidad : '-' }}
+                  </td>
+                  <td class="px-2.5 py-2.5 text-right text-slate-600">
+                    {{ fila.entradaTotal > 0 ? formatearMoneda(fila.entradaTotal) : '-' }}
+                  </td>
+                  <td class="border-l border-slate-100 px-2.5 py-2.5 text-right font-semibold text-sky-700">
+                    {{ fila.salidaCantidad > 0 ? fila.salidaCantidad : '-' }}
+                  </td>
+                  <td class="px-2.5 py-2.5 text-right text-slate-600">
+                    {{ fila.salidaTotal > 0 ? formatearMoneda(fila.salidaTotal) : '-' }}
+                  </td>
+                  <td class="border-l border-slate-100 px-2.5 py-2.5 text-right font-bold text-slate-900">
+                    {{ fila.saldoCantidad }}
+                  </td>
+                  <td class="px-2.5 py-2.5 text-right font-semibold text-guinda-800">
+                    {{ formatearMoneda(fila.saldoTotal) }}
                   </td>
                 </tr>
               } @empty {
                 <tr>
-                  <td colspan="8" class="px-4 py-10 text-center text-sm text-slate-500">
-                    No se encontraron productos con el filtro actual.
+                  <td colspan="9" class="px-4 py-10 text-center text-sm text-slate-500">
+                    Aún no hay movimientos físicos registrados para este producto o lote en el Kardex.
                   </td>
                 </tr>
               }
@@ -524,7 +1011,7 @@
     </section>
   }
 
-  <!-- TAB: MOVIMIENTOS Y DOCUMENTOS -->
+  <!-- TAB: DOCUMENTOS Y ACTAS (incluye movimientos + ediciones MOD + cambios de estado EST) -->
   @if (tabActiva() === 'movimientos') {
     <section class="space-y-4">
       <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
@@ -536,7 +1023,7 @@
             type="text"
             [ngModel]="busqueda()"
             (ngModelChange)="busqueda.set($event)"
-            placeholder="Buscar documento, producto, origen, destino o usuario..."
+            placeholder="Buscar documento, lote, producto, origen, destino o usuario..."
             class="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pr-3 pl-9 text-sm focus:border-guinda-500 focus:bg-white focus:outline-none"
           />
         </div>
@@ -544,12 +1031,12 @@
 
       <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
         <div class="overflow-x-auto">
-          <table class="w-full min-w-[860px] text-left text-sm">
+          <table class="w-full min-w-[880px] text-left text-sm">
             <thead class="border-b border-slate-200 bg-slate-50 text-xs font-semibold tracking-wide text-slate-500 uppercase">
               <tr>
                 <th class="px-4 py-3">Documento / Fecha</th>
-                <th class="px-4 py-3">Movimiento</th>
-                <th class="px-4 py-3">Producto</th>
+                <th class="px-4 py-3">Operación</th>
+                <th class="px-4 py-3">Producto / Lote</th>
                 <th class="px-4 py-3 text-right">Cant.</th>
                 <th class="px-4 py-3">Origen → Destino</th>
                 <th class="px-4 py-3">Responsable</th>
@@ -570,20 +1057,30 @@
                       [class.text-emerald-700]="mov.direccion === 'ingreso'"
                       [class.bg-sky-50]="mov.direccion === 'salida'"
                       [class.text-sky-700]="mov.direccion === 'salida'"
+                      [class.bg-violet-50]="mov.direccion === 'neutro'"
+                      [class.text-violet-700]="mov.direccion === 'neutro'"
                     >
-                      {{ mov.direccion === 'ingreso' ? 'Ingreso' : 'Salida' }}
+                      @if (mov.direccion === 'ingreso') { Ingreso }
+                      @else if (mov.direccion === 'salida') { Salida }
+                      @else { Acta }
                     </span>
                     <p class="mt-0.5 text-xs text-slate-600">{{ mov.tipoEtiqueta }}</p>
                   </td>
                   <td class="px-4 py-3">
                     <p class="font-medium text-slate-900">{{ mov.itemNombre }}</p>
-                    <p class="text-xs text-slate-400">{{ mov.itemCodigo }} · Ref: {{ mov.documentoReferencia }}</p>
+                    <p class="text-xs text-slate-400">
+                      {{ mov.itemCodigo }}
+                      @if (mov.numeroLote) { · Lote: <strong>{{ mov.numeroLote }}</strong> }
+                      · Ref: {{ mov.documentoReferencia }}
+                    </p>
                   </td>
                   <td class="px-4 py-3 text-right font-bold"
                     [class.text-emerald-700]="mov.direccion === 'ingreso'"
                     [class.text-sky-700]="mov.direccion === 'salida'"
+                    [class.text-slate-400]="mov.direccion === 'neutro'"
                   >
-                    {{ mov.direccion === 'ingreso' ? '+' : '-' }}{{ mov.cantidad }}
+                    @if (mov.direccion === 'neutro') { — }
+                    @else { {{ mov.direccion === 'ingreso' ? '+' : '-' }}{{ mov.cantidad }} }
                   </td>
                   <td class="px-4 py-3 text-xs text-slate-600">
                     <p><strong class="text-slate-800">{{ mov.origen }}</strong></p>
@@ -606,7 +1103,7 @@
               } @empty {
                 <tr>
                   <td colspan="7" class="px-4 py-10 text-center text-sm text-slate-500">
-                    No hay movimientos registrados para esta búsqueda.
+                    No hay documentos registrados para esta búsqueda.
                   </td>
                 </tr>
               }
@@ -626,9 +1123,7 @@
           <p class="mt-2 text-sm leading-relaxed text-slate-600">{{ config().funcionDocumento }}</p>
         </div>
         <div class="border-t border-slate-100 pt-4">
-          <h3 class="text-xs font-bold tracking-wider text-guinda-700 uppercase">
-            Conexión en el diagrama
-          </h3>
+          <h3 class="text-xs font-bold tracking-wider text-guinda-700 uppercase">Conexión en el diagrama</h3>
           <p class="mt-1 text-sm text-slate-600">{{ config().flujoDiagrama }}</p>
         </div>
       </div>
@@ -657,174 +1152,399 @@
             </div>
           }
         </div>
-        <p class="text-xs text-slate-500">
-          Los demás roles de Almacén y Farmacia Clínica mantienen acceso de <strong>solo lectura</strong>
-          para consultar stock, movimientos e imprimir/exportar documentos.
-        </p>
       </div>
     </section>
   }
 </div>
 
-<!-- Modal: Nuevo / Editar Producto -->
-@if (modalItemAbierto()) {
+<!-- MODAL 1: Nuevo Producto (con lote inicial) -->
+@if (modalNuevoItemAbierto()) {
   <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-xs">
-    <div class="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-xl">
+    <div class="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h3 class="text-lg font-bold text-slate-900">
-          {{ itemEditandoId() ? 'Editar producto' : 'Nuevo producto en ' + config().titulo }}
-        </h3>
-        <button type="button" (click)="cerrarModalItem()" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
-          ✕
-        </button>
+        <h3 class="text-lg font-bold text-slate-900">Nuevo producto en {{ config().titulo }}</h3>
+        <button type="button" (click)="cerrarModalNuevoItem()" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100">✕</button>
       </div>
-
       <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div>
           <label class="text-xs font-semibold text-slate-600">Código *</label>
-          <input type="text" [ngModel]="formItemCodigo()" (ngModelChange)="formItemCodigo.set($event)" placeholder="Ej. MM-0400" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
-        </div>
-        <div>
-          <label class="text-xs font-semibold text-slate-600">Lote</label>
-          <input type="text" [ngModel]="formItemLote()" (ngModelChange)="formItemLote.set($event)" placeholder="Ej. LT-2026-01" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
-        </div>
-        <div class="sm:col-span-2">
-          <label class="text-xs font-semibold text-slate-600">Nombre del producto *</label>
-          <input type="text" [ngModel]="formItemNombre()" (ngModelChange)="formItemNombre.set($event)" placeholder="Descripción completa" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
+          <input type="text" [ngModel]="formNewCodigo()" (ngModelChange)="formNewCodigo.set($event)" placeholder="Ej. MM-0400" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
         </div>
         <div>
           <label class="text-xs font-semibold text-slate-600">Presentación</label>
-          <input type="text" [ngModel]="formItemPresentacion()" (ngModelChange)="formItemPresentacion.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
+          <input type="text" [ngModel]="formNewPresentacion()" (ngModelChange)="formNewPresentacion.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="text-xs font-semibold text-slate-600">Nombre del producto *</label>
+          <input type="text" [ngModel]="formNewNombre()" (ngModelChange)="formNewNombre.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
         </div>
         <div>
-          <label class="text-xs font-semibold text-slate-600">Fecha de vencimiento</label>
-          <input type="date" [ngModel]="formItemVencimiento()" (ngModelChange)="formItemVencimiento.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
+          <label class="text-xs font-semibold text-slate-600">Lote inicial</label>
+          <input type="text" [ngModel]="formNewLote()" (ngModelChange)="formNewLote.set($event)" placeholder="Ej. LT-2026-A1" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
         </div>
         <div>
-          <label class="text-xs font-semibold text-slate-600">Stock actual</label>
-          <input type="number" min="0" [ngModel]="formItemStock()" (ngModelChange)="formItemStock.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
+          <label class="text-xs font-semibold text-slate-600">Vencimiento del lote</label>
+          <input type="date" [ngModel]="formNewVencimiento()" (ngModelChange)="formNewVencimiento.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Cantidad inicial</label>
+          <input type="number" min="0" [ngModel]="formNewStock()" (ngModelChange)="formNewStock.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
         </div>
         <div>
           <label class="text-xs font-semibold text-slate-600">Stock mínimo</label>
-          <input type="number" min="0" [ngModel]="formItemStockMinimo()" (ngModelChange)="formItemStockMinimo.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
-        </div>
-        <div>
-          <label class="text-xs font-semibold text-slate-600">Consumo mensual</label>
-          <input type="number" min="0" [ngModel]="formItemConsumoMensual()" (ngModelChange)="formItemConsumoMensual.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
+          <input type="number" min="0" [ngModel]="formNewStockMinimo()" (ngModelChange)="formNewStockMinimo.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
         </div>
         <div>
           <label class="text-xs font-semibold text-slate-600">Precio unitario (S/)</label>
-          <input type="number" min="0" step="0.1" [ngModel]="formItemPrecio()" (ngModelChange)="formItemPrecio.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
+          <input type="number" min="0" step="0.1" [ngModel]="formNewPrecio()" (ngModelChange)="formNewPrecio.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
         </div>
         <div>
-          <label class="text-xs font-semibold text-slate-600">Ubicación física</label>
-          <input type="text" [ngModel]="formItemUbicacion()" (ngModelChange)="formItemUbicacion.set($event)" placeholder="Ej. Estante A-04" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
+          <label class="text-xs font-semibold text-slate-600">Consumo mensual</label>
+          <input type="number" min="0" [ngModel]="formNewConsumo()" (ngModelChange)="formNewConsumo.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
         </div>
         <div>
-          <label class="text-xs font-semibold text-slate-600">Fuente de ingreso</label>
-          <input type="text" [ngModel]="formItemFuente()" (ngModelChange)="formItemFuente.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
+          <label class="text-xs font-semibold text-slate-600">Ubicación</label>
+          <input type="text" [ngModel]="formNewUbicacion()" (ngModelChange)="formNewUbicacion.set($event)" placeholder="Estante A-04" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Reg. Sanitario</label>
+          <input type="text" [ngModel]="formNewRegSanitario()" (ngModelChange)="formNewRegSanitario.set($event)" placeholder="Ej. DM-14201-E" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Proveedor / Procedencia</label>
+          <input type="text" list="proveedores-new-list" [ngModel]="formNewFuente()" (ngModelChange)="formNewFuente.set($event)" placeholder="Ej. CENARES, Lab. Portugal, Compra OC" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
+          <datalist id="proveedores-new-list">
+            @for (o of config().origenesSugeridos; track o) { <option [value]="o"></option> }
+          </datalist>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Doc. de referencia (OC / PECOSA)</label>
+          <input type="text" [ngModel]="formNewDocRef()" (ngModelChange)="formNewDocRef.set($event)" placeholder="Ej. PECOSA-045" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
         </div>
       </div>
-
       <div class="mt-6 flex justify-end gap-2">
-        <button type="button" (click)="cerrarModalItem()" class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
-          Cancelar
-        </button>
-        <button type="button" (click)="guardarItem()" class="rounded-xl bg-guinda-700 px-4 py-2 text-sm font-semibold text-white hover:bg-guinda-800">
-          Guardar producto
-        </button>
+        <button type="button" (click)="cerrarModalNuevoItem()" class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancelar</button>
+        <button type="button" (click)="guardarNuevoItem()" class="rounded-xl bg-guinda-700 px-4 py-2 text-sm font-semibold text-white hover:bg-guinda-800">Registrar producto</button>
       </div>
     </div>
   </div>
 }
 
-<!-- Modal: Registrar Ingreso / Salida -->
-@if (modalMovimientoAbierto()) {
+<!-- MODAL 2: Editar Producto (2 pasos: Edición -> Confirmación -> Acta MOD) -->
+@if (modalEditarItemAbierto()) {
   <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-xs">
-    <div class="w-full max-w-xl rounded-2xl bg-white p-6 shadow-xl">
+    <div class="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <div>
-          <h3 class="text-lg font-bold text-slate-900">Registrar movimiento</h3>
-          <p class="text-xs text-slate-500">Se generará automáticamente un documento imprimible / PDF.</p>
+          <h3 class="text-lg font-bold text-slate-900">
+            {{ pasoConfirmacionEditar() ? 'Confirmar modificación y emitir Acta' : 'Editar ficha de producto' }}
+          </h3>
+          <p class="text-xs text-slate-500">
+            {{ pasoConfirmacionEditar() ? 'Revisa los cambios antes de confirmar. Se generará un acta MOD imprimible.' : 'Paso 1 de 2 · Edita los campos y continúa a confirmación.' }}
+          </p>
         </div>
-        <button type="button" (click)="cerrarModalMovimiento()" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
-          ✕
-        </button>
+        <button type="button" (click)="cerrarModalEditarItem()" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100">✕</button>
       </div>
 
-      <div class="mt-4 space-y-3">
-        <div>
-          <label class="text-xs font-semibold text-slate-600">Tipo de movimiento</label>
-          <select [ngModel]="formMovTipo()" (ngModelChange)="formMovTipo.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none">
-            @for (op of config().tiposMovimiento; track op.tipo) {
-              <option [ngValue]="op.tipo">{{ op.etiqueta }} ({{ op.direccion === 'ingreso' ? 'Ingreso' : 'Salida' }})</option>
-            }
-          </select>
-          @if (opcionMovimientoSeleccionada(); as opSel) {
-            <p class="mt-1 text-xs text-slate-500">{{ opSel.descripcion }}</p>
-          }
+      @if (!pasoConfirmacionEditar()) {
+        <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <label class="text-xs font-semibold text-slate-600">Código *</label>
+            <input type="text" [ngModel]="formEditCodigo()" (ngModelChange)="formEditCodigo.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-600">Presentación</label>
+            <input type="text" [ngModel]="formEditPresentacion()" (ngModelChange)="formEditPresentacion.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="text-xs font-semibold text-slate-600">Nombre *</label>
+            <input type="text" [ngModel]="formEditNombre()" (ngModelChange)="formEditNombre.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-600">Stock mínimo</label>
+            <input type="number" min="0" [ngModel]="formEditStockMinimo()" (ngModelChange)="formEditStockMinimo.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-600">Consumo mensual</label>
+            <input type="number" min="0" [ngModel]="formEditConsumo()" (ngModelChange)="formEditConsumo.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-600">Precio unitario (S/)</label>
+            <input type="number" min="0" step="0.1" [ngModel]="formEditPrecio()" (ngModelChange)="formEditPrecio.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-600">Ubicación física</label>
+            <input type="text" [ngModel]="formEditUbicacion()" (ngModelChange)="formEditUbicacion.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="text-xs font-semibold text-slate-600">Fuente de ingreso</label>
+            <input type="text" [ngModel]="formEditFuente()" (ngModelChange)="formEditFuente.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-600">Motivo de la modificación</label>
+            <input type="text" [ngModel]="formEditMotivo()" (ngModelChange)="formEditMotivo.set($event)" placeholder="Ej. Actualización de stock mínimo" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-600">Doc. referencia / Memo</label>
+            <input type="text" [ngModel]="formEditDocRef()" (ngModelChange)="formEditDocRef.set($event)" placeholder="Ej. MEMO-042-2026" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
+          </div>
         </div>
+        <div class="mt-6 flex justify-end gap-2">
+          <button type="button" (click)="cerrarModalEditarItem()" class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancelar</button>
+          <button type="button" (click)="avanzarConfirmacionEditar()" class="rounded-xl bg-guinda-700 px-4 py-2 text-sm font-semibold text-white hover:bg-guinda-800">Continuar a confirmación →</button>
+        </div>
+      } @else {
+        <div class="mt-4 space-y-4">
+          <div class="overflow-hidden rounded-xl border border-slate-200">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 text-[11px] font-bold text-slate-500 uppercase">
+                <tr>
+                  <th class="px-3 py-2">Campo</th>
+                  <th class="px-3 py-2">Valor anterior</th>
+                  <th class="px-3 py-2">Valor nuevo</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                @for (c of resumenCambiosEditPreview(); track c.campo) {
+                  <tr>
+                    <td class="px-3 py-2 font-semibold text-slate-800">{{ c.campo }}</td>
+                    <td class="px-3 py-2 text-slate-500 line-through">{{ c.anterior }}</td>
+                    <td class="px-3 py-2 font-bold text-emerald-700">{{ c.nuevo }}</td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="3" class="px-3 py-3 text-center text-slate-500">
+                      Sin cambios en los campos principales (se emitirá acta de revisión).
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <div class="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900">
+            ¿Confirmas guardar esta modificación? Se registrará en el historial con un <strong>Acta MOD</strong> lista para imprimir o guardar como PDF.
+          </div>
+          <div class="flex justify-end gap-2">
+            <button type="button" (click)="volverAFormularioEditar()" class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">← Volver</button>
+            <button type="button" (click)="confirmarGuardarEdicion()" class="rounded-xl bg-guinda-700 px-4 py-2 text-sm font-semibold text-white hover:bg-guinda-800">Confirmar y generar Acta</button>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+}
 
+<!-- MODAL 3: Mover Producto por Lote (2 pasos: Formulario -> Confirmación -> Comprobante) -->
+@if (modalMovimientoAbierto() && itemSeleccionado(); as selMov) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-xs">
+    <div class="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <div>
-          <label class="text-xs font-semibold text-slate-600">Producto</label>
-          <select [ngModel]="formMovItemId()" (ngModelChange)="formMovItemId.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none">
-            @for (item of itemsSubArea(); track item.id) {
-              <option [ngValue]="item.id">{{ item.codigo }} — {{ item.nombre }} (Stock: {{ item.stock }})</option>
-            }
-          </select>
+          <h3 class="text-lg font-bold text-slate-900">
+            {{ pasoConfirmacionMover() ? 'Confirmar movimiento y documento' : 'Registrar movimiento por lote' }}
+          </h3>
+          <p class="text-xs text-slate-500">{{ selMov.codigo }} — {{ selMov.nombre }}</p>
         </div>
-
-        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div>
-            <label class="text-xs font-semibold text-slate-600">Cantidad</label>
-            <input type="number" min="1" [ngModel]="formMovCantidad()" (ngModelChange)="formMovCantidad.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
-            @if (itemSeleccionadoMovimiento(); as sel) {
-              <p class="mt-1 text-[11px] text-slate-400">Stock actual disponible: {{ sel.stock }}</p>
-            }
-          </div>
-          <div>
-            <label class="text-xs font-semibold text-slate-600">Doc. de referencia (PECOSA / OC / Guía)</label>
-            <input type="text" [ngModel]="formMovRef()" (ngModelChange)="formMovRef.set($event)" placeholder="Ej. PECOSA-2026-089" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
-          </div>
-          <div>
-            <label class="text-xs font-semibold text-slate-600">Origen</label>
-            <input type="text" list="origenes-list" [ngModel]="formMovOrigen()" (ngModelChange)="formMovOrigen.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
-            <datalist id="origenes-list">
-              @for (o of config().origenesSugeridos; track o) {
-                <option [value]="o"></option>
-              }
-            </datalist>
-          </div>
-          <div>
-            <label class="text-xs font-semibold text-slate-600">Destino</label>
-            <input type="text" list="destinos-list" [ngModel]="formMovDestino()" (ngModelChange)="formMovDestino.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
-            <datalist id="destinos-list">
-              @for (d of config().destinosSugeridos; track d) {
-                <option [value]="d"></option>
-              }
-            </datalist>
-          </div>
-        </div>
-
-        <div>
-          <label class="text-xs font-semibold text-slate-600">Observaciones</label>
-          <textarea rows="2" [ngModel]="formMovObs()" (ngModelChange)="formMovObs.set($event)" placeholder="Detalle adicional para el comprobante..." class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none"></textarea>
-        </div>
+        <button type="button" (click)="cerrarModalMovimiento()" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100">✕</button>
       </div>
 
+      @if (!pasoConfirmacionMover()) {
+        <div class="mt-4 space-y-3">
+          <div>
+            <label class="text-xs font-semibold text-slate-600">Tipo de movimiento</label>
+            <select [ngModel]="formMovTipo()" (ngModelChange)="onCambiarTipoMovimiento($event)" class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none">
+              @for (op of config().tiposMovimiento; track op.tipo) {
+                <option [ngValue]="op.tipo">{{ op.etiqueta }} ({{ op.direccion === 'ingreso' ? 'Ingreso' : 'Salida' }})</option>
+              }
+            </select>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-bold text-slate-700">Selección de Lote (FEFO)</label>
+              @if (opcionMovimientoSeleccionada().direccion === 'ingreso') {
+                <button
+                  type="button"
+                  (click)="formMovUsarLoteNuevo.set(!formMovUsarLoteNuevo())"
+                  class="text-[11px] font-semibold text-guinda-700 hover:underline"
+                >
+                  {{ formMovUsarLoteNuevo() ? 'Usar lote existente' : '+ Crear lote nuevo' }}
+                </button>
+              }
+            </div>
+
+            @if (!formMovUsarLoteNuevo()) {
+              <select [ngModel]="formMovLote()" (ngModelChange)="onSeleccionarLoteMovimiento($event)" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none">
+                @for (lote of lotesItemSeleccionado(); track lote.id) {
+                  <option [value]="lote.numeroLote">
+                    {{ lote.numeroLote }} — Vence: {{ lote.fechaVencimiento }} (Disp: {{ lote.cantidad }} u.)
+                  </option>
+                }
+              </select>
+            } @else {
+              <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <input type="text" [ngModel]="formMovLote()" (ngModelChange)="formMovLote.set($event)" placeholder="N° de lote nuevo" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
+                <input type="date" [ngModel]="formMovLoteVenc()" (ngModelChange)="formMovLoteVenc.set($event)" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
+              </div>
+            }
+          </div>
+
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label class="text-xs font-semibold text-slate-600">Cantidad</label>
+              <input type="number" min="1" [ngModel]="formMovCantidad()" (ngModelChange)="formMovCantidad.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-slate-600">Doc. referencia (PECOSA / OC / Guía)</label>
+              <input type="text" [ngModel]="formMovRef()" (ngModelChange)="formMovRef.set($event)" placeholder="Ej. PECOSA-2026-089" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-slate-600">Origen</label>
+              <input type="text" list="origenes-list" [ngModel]="formMovOrigen()" (ngModelChange)="formMovOrigen.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
+              <datalist id="origenes-list">
+                @for (o of config().origenesSugeridos; track o) { <option [value]="o"></option> }
+              </datalist>
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-slate-600">Destino (Área del hospital)</label>
+              <input type="text" list="destinos-list" [ngModel]="formMovDestino()" (ngModelChange)="formMovDestino.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
+              <datalist id="destinos-list">
+                @for (d of config().destinosSugeridos; track d) { <option [value]="d"></option> }
+              </datalist>
+            </div>
+          </div>
+
+          <div>
+            <label class="text-xs font-semibold text-slate-600">Observaciones</label>
+            <textarea rows="2" [ngModel]="formMovObs()" (ngModelChange)="formMovObs.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none"></textarea>
+          </div>
+        </div>
+
+        <div class="mt-6 flex justify-end gap-2">
+          <button type="button" (click)="cerrarModalMovimiento()" class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancelar</button>
+          <button type="button" (click)="avanzarConfirmacionMover()" class="rounded-xl bg-guinda-700 px-4 py-2 text-sm font-semibold text-white hover:bg-guinda-800">Continuar a confirmación →</button>
+        </div>
+      } @else {
+        <div class="mt-4 space-y-3 text-xs">
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-2">
+            <div class="flex justify-between"><span class="text-slate-500">Operación:</span><strong class="text-slate-900">{{ opcionMovimientoSeleccionada().etiqueta }}</strong></div>
+            <div class="flex justify-between"><span class="text-slate-500">Lote seleccionado:</span><strong class="text-guinda-700">{{ formMovLote() }}</strong></div>
+            <div class="flex justify-between"><span class="text-slate-500">Cantidad:</span><strong class="text-slate-900">{{ opcionMovimientoSeleccionada().direccion === 'ingreso' ? '+' : '-' }}{{ formMovCantidad() }} unidades</strong></div>
+            <div class="flex justify-between"><span class="text-slate-500">Stock total antes → después:</span><strong class="text-slate-900">{{ selMov.stock }} → {{ stockPosteriorPreview() }}</strong></div>
+            <div class="flex justify-between"><span class="text-slate-500">Origen → Destino:</span><strong class="text-slate-900">{{ formMovOrigen() }} → {{ formMovDestino() }}</strong></div>
+            <div class="flex justify-between"><span class="text-slate-500">Doc. de referencia:</span><strong class="text-slate-900">{{ formMovRef() || 'Sin referencia externa' }}</strong></div>
+            <div class="flex justify-between border-t border-slate-200 pt-2"><span class="text-slate-500">Área / Rol que ejecuta:</span><strong class="text-guinda-800">{{ config().titulo }} · {{ rolActivo().nombreCorto }}</strong></div>
+          </div>
+          <div class="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-amber-900">
+            Al confirmar se actualizará el <strong>stock del lote</strong>, se registrará en el <strong>Kardex</strong> y se emitirá el comprobante oficial para imprimir o guardar en PDF.
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" (click)="volverAFormularioMover()" class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">← Volver</button>
+            <button type="button" (click)="confirmarGuardarMovimiento()" class="rounded-xl bg-guinda-700 px-4 py-2 text-sm font-semibold text-white hover:bg-guinda-800">Confirmar y emitir documento</button>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+}
+
+<!-- MODAL 4: Agregar Lote -->
+@if (modalLoteAbierto() && itemSeleccionado(); as selLot) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-xs">
+    <div class="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Agregar nuevo lote</h3>
+          <p class="text-xs text-slate-500">{{ selLot.codigo }} — {{ selLot.nombre }}</p>
+        </div>
+        <button type="button" (click)="cerrarModalLote()" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100">✕</button>
+      </div>
+      <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Número de lote *</label>
+          <input type="text" [ngModel]="formLotNumero()" (ngModelChange)="formLotNumero.set($event)" placeholder="Ej. LT-2026-99" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Fecha de vencimiento *</label>
+          <input type="date" [ngModel]="formLotVenc()" (ngModelChange)="formLotVenc.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Cantidad *</label>
+          <input type="number" min="1" [ngModel]="formLotCantidad()" (ngModelChange)="formLotCantidad.set($event)" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Registro Sanitario</label>
+          <input type="text" [ngModel]="formLotRegSanitario()" (ngModelChange)="formLotRegSanitario.set($event)" placeholder="Ej. EE-04512" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Proveedor / Procedencia</label>
+          <input type="text" list="proveedores-lote-list" [ngModel]="formLotProveedor()" (ngModelChange)="formLotProveedor.set($event)" placeholder="Ej. CENARES, Proveedor externo..." class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
+          <datalist id="proveedores-lote-list">
+            @for (o of config().origenesSugeridos; track o) { <option [value]="o"></option> }
+          </datalist>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Doc. ingreso (PECOSA / OC)</label>
+          <input type="text" [ngModel]="formLotDocIngreso()" (ngModelChange)="formLotDocIngreso.set($event)" placeholder="Ej. PECOSA-051" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
+        </div>
+        <div class="sm:col-span-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs text-slate-600">
+          Área que registra el cambio: <strong class="text-slate-900">Almacén {{ config().titulo }}</strong> · Responsable: <strong class="text-guinda-700">{{ rolActivo().usuarioEjemplo }}</strong> ({{ rolActivo().nombre }})
+        </div>
+      </div>
       <div class="mt-6 flex justify-end gap-2">
-        <button type="button" (click)="cerrarModalMovimiento()" class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
-          Cancelar
-        </button>
-        <button type="button" (click)="guardarMovimiento()" class="rounded-xl bg-guinda-700 px-4 py-2 text-sm font-semibold text-white hover:bg-guinda-800">
-          Registrar y generar documento
+        <button type="button" (click)="cerrarModalLote()" class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancelar</button>
+        <button type="button" (click)="guardarNuevoLote()" class="rounded-xl bg-guinda-700 px-4 py-2 text-sm font-semibold text-white hover:bg-guinda-800">Registrar lote y documento</button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- MODAL 5: Activar / Desactivar Producto (con confirmación + Acta EST) -->
+@if (modalEstadoAbierto() && itemSeleccionado(); as selEst) {
+  <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-xs">
+    <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-lg font-bold text-slate-900">
+          {{ selEst.activo ? 'Desactivar producto' : 'Reactivar producto' }}
+        </h3>
+        <button type="button" (click)="cerrarModalEstado()" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100">✕</button>
+      </div>
+      <div class="mt-4 space-y-3 text-xs">
+        <p class="text-slate-600 leading-relaxed">
+          @if (selEst.activo) {
+            Al desactivar <strong>{{ selEst.nombre }}</strong>, dejará de mostrarse en la lista principal de productos activos (puedes consultarlo en el filtro <em>Inactivos</em>) y se emitirá un <strong>Acta de Baja Temporal</strong>.
+          } @else {
+            Al reactivar <strong>{{ selEst.nombre }}</strong>, volverá a aparecer en la lista de productos activos y se emitirá un <strong>Acta de Reactivación</strong>.
+          }
+        </p>
+        <div>
+          <label class="font-semibold text-slate-600">Motivo / Sustento</label>
+          <textarea rows="2" [ngModel]="formEstadoMotivo()" (ngModelChange)="formEstadoMotivo.set($event)" placeholder="Indica la razón del cambio de estado..." class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none"></textarea>
+        </div>
+        <div>
+          <label class="font-semibold text-slate-600">Documento de respaldo (opcional)</label>
+          <input type="text" [ngModel]="formEstadoDocRef()" (ngModelChange)="formEstadoDocRef.set($event)" placeholder="Ej. INFORME-018-2026" class="mt-1 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-guinda-500 focus:outline-none" />
+        </div>
+      </div>
+      <div class="mt-6 flex justify-end gap-2">
+        <button type="button" (click)="cerrarModalEstado()" class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancelar</button>
+        <button
+          type="button"
+          (click)="confirmarCambioEstado()"
+          class="rounded-xl px-4 py-2 text-sm font-semibold text-white"
+          [class.bg-rose-600]="selEst.activo"
+          [class.hover:bg-rose-700]="selEst.activo"
+          [class.bg-emerald-600]="!selEst.activo"
+          [class.hover:bg-emerald-700]="!selEst.activo"
+        >
+          {{ selEst.activo ? 'Confirmar desactivación' : 'Confirmar reactivación' }}
         </button>
       </div>
     </div>
   </div>
 }
 
-<!-- Modal: Nuevo Requerimiento (Programación) -->
+<!-- MODAL 6: Requerimiento (Programación) -->
 @if (modalReqAbierto()) {
   <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-xs">
     <div class="w-full max-w-xl rounded-2xl bg-white p-6 shadow-xl">
@@ -833,11 +1553,8 @@
           <h3 class="text-lg font-bold text-slate-900">Nuevo requerimiento de compra</h3>
           <p class="text-xs text-slate-500">Proyección de cobertura de hasta 3 meses según presupuesto.</p>
         </div>
-        <button type="button" (click)="cerrarModalReq()" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
-          ✕
-        </button>
+        <button type="button" (click)="cerrarModalReq()" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100">✕</button>
       </div>
-
       <div class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div class="sm:col-span-2">
           <label class="text-xs font-semibold text-slate-600">Sub-área destino</label>
@@ -884,20 +1601,15 @@
           </p>
         </div>
       </div>
-
       <div class="mt-6 flex justify-end gap-2">
-        <button type="button" (click)="cerrarModalReq()" class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
-          Cancelar
-        </button>
-        <button type="button" (click)="guardarRequerimiento()" class="rounded-xl bg-guinda-700 px-4 py-2 text-sm font-semibold text-white hover:bg-guinda-800">
-          Generar requerimiento
-        </button>
+        <button type="button" (click)="cerrarModalReq()" class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancelar</button>
+        <button type="button" (click)="guardarRequerimiento()" class="rounded-xl bg-guinda-700 px-4 py-2 text-sm font-semibold text-white hover:bg-guinda-800">Generar requerimiento</button>
       </div>
     </div>
   </div>
 }
 
-<!-- Modal: Comprobante recién generado -->
+<!-- MODAL 7: Comprobante / Acta recién generada -->
 @if (documentoGenerado(); as doc) {
   <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-xs">
     <div class="w-full max-w-md rounded-2xl bg-white p-6 text-center shadow-xl">
@@ -907,12 +1619,13 @@
         </svg>
       </div>
       <h3 class="mt-3 text-lg font-bold text-slate-900">Documento generado</h3>
-      <p class="mt-1 text-sm font-semibold text-guinda-700">{{ doc.codigoDocumento }}</p>
+      <p class="mt-1 text-sm font-bold text-guinda-700">{{ doc.codigoDocumento }}</p>
       <p class="mt-2 text-xs text-slate-600">
-        {{ doc.tipoEtiqueta }} · {{ doc.itemNombre }} ({{ doc.direccion === 'ingreso' ? '+' : '-' }}{{ doc.cantidad }})
+        {{ doc.tipoEtiqueta }} · {{ doc.itemNombre }}
+        @if (doc.numeroLote) { · Lote {{ doc.numeroLote }} }
       </p>
       <p class="mt-1 text-[11px] text-slate-400">
-        Registrado por {{ doc.usuarioNombre }} ({{ doc.usuarioRol }})
+        Emitido por {{ doc.usuarioNombre }} ({{ doc.usuarioRol }})
       </p>
       <div class="mt-6 flex justify-center gap-2">
         <button type="button" (click)="cerrarDocumentoGenerado()" class="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
